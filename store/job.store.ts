@@ -1,4 +1,5 @@
 import { INITIAL_JOBS } from "@/data/mock";
+import { createReview, listMyJobs, mapJobRow, transitionJob } from "@/features/jobs/services";
 import type { Job, JobRequestDraft, JobStatus } from "@/features/jobs/types";
 import { isBackendConfigured } from "@/lib/env";
 import { invokeFunction } from "@/lib/supabase";
@@ -32,14 +33,24 @@ function nextId() {
 }
 
 export const useJobStore = create<JobState>((set, get) => ({
-    jobs: INITIAL_JOBS,
+    jobs: isBackendConfigured() ? [] : INITIAL_JOBS,
     loading: false,
     lastCreatedId: null,
 
     fetchJobs: async () => {
         set({ loading: true });
-        await sleep(200);
-        set({ loading: false });
+        if (!isBackendConfigured()) {
+            await sleep(200);
+            set({ loading: false });
+            return;
+        }
+        try {
+            const jobs = await listMyJobs();
+            set({ jobs, loading: false });
+        } catch (error) {
+            console.warn("Could not load jobs", error);
+            set({ loading: false });
+        }
     },
 
     getJob: (id) => get().jobs.find((j) => j.id === id),
@@ -128,16 +139,39 @@ export const useJobStore = create<JobState>((set, get) => ({
             ),
         })),
 
-    updateStatus: (id, status, extra) =>
+    updateStatus: (id, status, extra) => {
         set((state) => ({
             jobs: state.jobs.map((j) =>
                 j.id === id
                     ? { ...j, status, updatedAt: new Date().toISOString(), ...extra }
                     : j,
             ),
-        })),
+        }));
 
-    submitReview: (id, rating, review) =>
+        if (!isBackendConfigured()) return;
+
+        // The database owns the state machine: push the transition, then take
+        // whatever row it returns (and re-sync if it rejects the move).
+        void transitionJob(id, status)
+            .then((res) => {
+                if (res?.job) {
+                    const updated = mapJobRow(res.job as Record<string, unknown>);
+                    set((state) => ({
+                        jobs: state.jobs.map((j) => (j.id === id ? updated : j)),
+                    }));
+                } else if (res && res.ok === false) {
+                    console.warn("Job transition rejected:", res.error);
+                    void get().fetchJobs();
+                }
+            })
+            .catch((error) => {
+                console.warn("Could not update job", error);
+                void get().fetchJobs();
+            });
+    },
+
+    submitReview: (id, rating, review) => {
+        const job = get().jobs.find((j) => j.id === id);
         set((state) => ({
             jobs: state.jobs.map((j) =>
                 j.id === id
@@ -150,7 +184,17 @@ export const useJobStore = create<JobState>((set, get) => ({
                       }
                     : j,
             ),
-        })),
+        }));
+
+        if (isBackendConfigured() && job) {
+            void createReview({
+                jobId: id,
+                artisanId: job.artisanId,
+                rating,
+                comment: review,
+            }).catch((error) => console.warn("Could not save review", error));
+        }
+    },
 }));
 
 export function isActiveJob(job: Job) {

@@ -5,14 +5,19 @@ import Tab from "@/features/jobs/components/tab";
 import { isActiveJob, useJobStore } from "@/store/job.store";
 import { useTheme } from "@/theme/useTheme";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 
 export default function JobsScreen() {
     const theme = useTheme();
     const [tab, setTab] = useState<"active" | "completed">("active");
     const jobs = useJobStore((s) => s.jobs);
+    const fetchJobs = useJobStore((s) => s.fetchJobs);
     const router = useRouter();
+
+    useEffect(() => {
+        void fetchJobs();
+    }, [fetchJobs]);
 
     const filtered = useMemo(
         () =>

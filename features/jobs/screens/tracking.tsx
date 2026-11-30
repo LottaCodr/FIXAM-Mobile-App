@@ -2,7 +2,7 @@ import { AppHeader } from "@/components/layout/header";
 import { Screen } from "@/components/layout/Screen";
 import { AppButton } from "@/components/ui/buttons";
 import { Avatar } from "@/components/ui/avatar";
-import { getArtisan } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
 import { PaymentCard } from "@/features/jobs/components/payment.card";
 import StatusPills from "@/features/jobs/components/status.pills";
 import { statusIndex, TRACK_STEPS } from "@/features/jobs/status";
@@ -21,7 +21,7 @@ export default function JobDetailScreen() {
     const updateStatus = useJobStore((s) => s.updateStatus);
     const theme = useTheme();
     const router = useRouter();
-    const artisan = job ? getArtisan(job.artisanId) : undefined;
+    const artisan = useArtisan(job?.artisanId);
     const ensureConversation = useMessageStore((s) => s.ensureConversation);
     const showToast = useUIStore((s) => s.showToast);
     const active = job ? isActiveJob(job) : false;
@@ -153,7 +153,11 @@ export default function JobDetailScreen() {
                             variant="secondary"
                             size="md"
                             fullWidth
-                            onPress={() => router.push(`/chat/${ensureConversation(artisan.id)}`)}
+                            onPress={() =>
+                                void ensureConversation(artisan.id)
+                                    .then((cid) => router.push(`/chat/${cid}`))
+                                    .catch(() => console.warn("Could not open conversation"))
+                            }
                         />
                         <AppButton
                             label="Profile"
@@ -253,7 +257,7 @@ export default function JobDetailScreen() {
                 <View style={{ marginTop: theme.spacing[6], gap: 10 }}>
                     {job.paymentStatus !== "successful" ? (
                         <AppButton
-                            label="Pay with Flutterwave"
+                            label="Pay with Paystack"
                             variant="accent"
                             onPress={() =>
                                 router.push({ pathname: "/job/pay", params: { jobId: job.id } })

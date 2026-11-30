@@ -1,7 +1,7 @@
 import { AppHeader } from "@/components/layout/header";
 import { Screen } from "@/components/layout/Screen";
 import { AppButton } from "@/components/ui/buttons";
-import { getArtisan } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
 import { initializeCheckout, verifyCheckout } from "@/features/payment/services";
 import { isBackendConfigured } from "@/lib/env";
 import { env } from "@/lib/env";
@@ -26,12 +26,12 @@ export default function CheckoutScreen() {
     const router = useRouter();
     const showToast = useUIStore((s) => s.showToast);
     const [loading, setLoading] = useState(false);
-    const artisan = job ? getArtisan(job.artisanId) : undefined;
+    const artisan = useArtisan(job?.artisanId);
 
     if (!job) {
         return (
             <Screen padded={false}>
-                <AppHeader title="Pay with Flutterwave" />
+                <AppHeader title="Pay with Paystack" />
                 <View style={{ padding: 24 }}>
                     <Text>Job not found.</Text>
                 </View>
@@ -49,7 +49,7 @@ export default function CheckoutScreen() {
                 await new Promise((r) => setTimeout(r, 700));
                 markPaid(job.id);
                 void haptic("success");
-                showToast("Demo payment recorded. Connect Flutterwave to charge live.", "success");
+                showToast("Demo payment recorded. Connect Paystack to charge live.", "success");
                 router.replace(`/job/${job.id}`);
                 return;
             }
@@ -66,20 +66,24 @@ export default function CheckoutScreen() {
             }
 
             const parsed = Linking.parse(result.url);
-            const transactionId =
-                (parsed.queryParams?.transaction_id as string | undefined) ??
-                (parsed.queryParams?.transactionId as string | undefined);
-            const txRef =
-                (parsed.queryParams?.tx_ref as string | undefined) ?? session.txRef;
+            // Paystack appends `?trxref=...&reference=...` to our callback URL.
+            const reference =
+                (parsed.queryParams?.reference as string | undefined) ??
+                (parsed.queryParams?.trxref as string | undefined) ??
+                session.reference ??
+                session.txRef;
 
-            const verified = await verifyCheckout({ transactionId, txRef });
+            const verified = await verifyCheckout({
+                reference,
+                txRef: session.txRef,
+            });
             if (verified.ok) {
                 markPaid(job.id);
                 void haptic("success");
                 showToast("Payment confirmed", "success");
                 router.replace(`/job/${job.id}`);
             } else {
-                showToast("Flutterwave could not confirm that payment", "error");
+                showToast("Paystack could not confirm that payment", "error");
             }
         } catch (error) {
             showToast((error as Error).message, "error");
@@ -90,7 +94,7 @@ export default function CheckoutScreen() {
 
     return (
         <Screen padded={false}>
-            <AppHeader title="Checkout" subtitle="Secured by Flutterwave" />
+            <AppHeader title="Checkout" subtitle="Secured by Paystack" />
             <View style={{ padding: theme.spacing[4], flex: 1 }}>
                 <View
                     style={{
@@ -130,7 +134,7 @@ export default function CheckoutScreen() {
                         gap: 8,
                     }}
                 >
-                    {["Card", "USSD", "Bank transfer", "NQR"].map((m) => (
+                    {["Card", "USSD", "Bank transfer", "QR"].map((m) => (
                         <View
                             key={m}
                             style={{
@@ -163,7 +167,7 @@ export default function CheckoutScreen() {
 
                 <View style={{ marginTop: "auto" }}>
                     <AppButton
-                        label={`Pay ${formatNaira(total)} with Flutterwave`}
+                        label={`Pay ${formatNaira(total)} with Paystack`}
                         variant="accent"
                         loading={loading}
                         onPress={() => void pay()}

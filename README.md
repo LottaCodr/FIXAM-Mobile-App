@@ -1,6 +1,6 @@
 # FixAm
 
-Lagos-first home services: book verified artisans, pay with Flutterwave, track the job.
+Lagos-first home services: book verified artisans, pay with Paystack, track the job.
 
 ## Run the app (mock mode)
 
@@ -20,13 +20,13 @@ required before real money moves.
 
 1. Read [docs/SUPABASE_LAUNCH.md](docs/SUPABASE_LAUNCH.md) — deployed schema, security model, launch runbook.
 2. Read [docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md) — everything still missing.
-3. Follow [docs/BACKEND.md](docs/BACKEND.md) — Edge Functions and Flutterwave wiring.
-4. Follow [docs/FLUTTERWAVE.md](docs/FLUTTERWAVE.md) — checkout, webhooks, payouts, test cards.
+3. Follow [docs/BACKEND.md](docs/BACKEND.md) — Edge Functions and Paystack wiring.
+4. Follow [docs/PAYSTACK.md](docs/PAYSTACK.md) — checkout, webhooks, payouts, test cards.
 5. Copy `.env.example` → `.env` (the URL and public key are already filled in for EAS).
 
 ```bash
 supabase db push
-supabase secrets set FLW_SECRET_KEY=... FLW_SECRET_HASH=...
+supabase secrets set PAYSTACK_SECRET_KEY=sk_test_... PAYSTACK_MODE=test
 supabase functions deploy
 npx expo start
 ```
@@ -44,6 +44,6 @@ npx eas-cli submit --profile production --latest
 
 ## Stack
 
-Expo SDK 57 · React Native 0.86 · Expo Router · Zustand · Supabase · Flutterwave v3 · EAS Build / Submit / Update
+Expo SDK 57 · React Native 0.86 · Expo Router · Zustand · Supabase · Paystack v3 · EAS Build / Submit / Update
 
 Social login: Google, Apple, Facebook via Supabase Auth. Phone OTP via Supabase + Termii (NG).

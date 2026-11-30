@@ -12,7 +12,7 @@ FixAm finds verified artisans near you — plumbers, electricians, AC technician
 
 • See ratings, distance and typical prices  
 • Request a job in under a minute  
-• Pay with card, bank transfer, USSD or NQR via Flutterwave  
+• Pay with card, bank transfer, USSD or QR via Paystack  
 • Chat and track the job until it’s done  
 
 Made for Nigerian homes. Prices in Naira.
@@ -23,6 +23,6 @@ Made for Nigerian homes. Prices in Naira.
 **License agreement:** Standard Apple EULA, plus in-app Terms of Use.
 
 **Review notes:**  
-Demo login: use “Continue with demo account” on the login screen, or phone 08034412290 and any 6-digit OTP in mock builds. Payments in review builds do not charge a real card unless Flutterwave live keys are configured.
+Demo login: use “Continue with demo account” on the login screen, or phone 08034412290 and any 6-digit OTP in mock builds. Payments in review builds do not charge a real card unless Paystack live keys are configured.
 
 **Screenshots required:** 6.7" iPhone (1290×2796) and 13" iPad if tablet is enabled. Capture Home, Category, Artisan, Checkout, Jobs.

@@ -7,11 +7,11 @@ Approximate answers for Play Console → App content → Data safety.
 | Data type | Collected | Shared | Purpose | Optional |
 | --- | --- | --- | --- | --- |
 | Name | Yes | With assigned artisan | App functionality | No |
-| Email | Yes | Flutterwave | App functionality, payments | Yes |
+| Email | Yes | Paystack | App functionality, payments | Yes |
 | Phone | Yes | SMS provider, artisan | App functionality | No |
 | Address | Yes | Assigned artisan | App functionality | No |
 | User IDs | Yes | No | App functionality | No |
-| Payment info | Yes (token / last-4, not PAN) | Flutterwave | Payments | No |
+| Payment info | Yes (token / last-4, not PAN) | Paystack | Payments | No |
 | App interactions | Yes | No | Analytics / functionality | Yes |
 
 **Security practices**

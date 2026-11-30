@@ -1,5 +1,5 @@
 import { getCategory } from "@/constants/service.categories";
-import { getArtisan } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
 import type { Job } from "@/features/jobs/types";
 import { JOB_STATUS_META } from "@/features/jobs/status";
 import { useTheme } from "@/theme/useTheme";
@@ -11,7 +11,7 @@ import { Pressable, Text, View } from "react-native";
 export function ActiveJobCard({ job }: { job: Job }) {
     const { colors, spacing, radius, typography, shadow } = useTheme();
     const router = useRouter();
-    const artisan = getArtisan(job.artisanId);
+    const artisan = useArtisan(job.artisanId);
     const category = getCategory(job.categoryId);
     const meta = JOB_STATUS_META[job.status];
 

@@ -1,5 +1,5 @@
 import { Avatar } from "@/components/ui/avatar";
-import { getArtisan } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
 import StatusPills from "@/features/jobs/components/status.pills";
 import type { Job } from "@/features/jobs/types";
 import { isActiveJob } from "@/store/job.store";
@@ -12,7 +12,7 @@ import { Pressable, Text, View } from "react-native";
 
 export default function JobCard({ job }: { job: Job }) {
     const theme = useTheme();
-    const artisan = getArtisan(job.artisanId);
+    const artisan = useArtisan(job.artisanId);
     const router = useRouter();
     const active = isActiveJob(job);
 

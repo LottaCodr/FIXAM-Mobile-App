@@ -1,7 +1,10 @@
 import { AppHeader } from "@/components/layout/header";
 import { Screen } from "@/components/layout/Screen";
 import { Avatar } from "@/components/ui/avatar";
-import { QUICK_REPLIES, getArtisan } from "@/data/mock";
+import { QUICK_REPLIES } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
+import { subscribeToConversation } from "@/features/messages/services";
+import { isBackendConfigured } from "@/lib/env";
 import { useMessageStore } from "@/store/message.store";
 import { useTheme } from "@/theme/useTheme";
 import { formatTime } from "@/utils/format.date";
@@ -41,7 +44,8 @@ export default function ChatScreen() {
     );
     const sendMessage = useMessageStore((s) => s.sendMessage);
     const markRead = useMessageStore((s) => s.markRead);
-    const artisan = conversation ? getArtisan(conversation.artisanId) : undefined;
+    const ingest = useMessageStore((s) => s.ingest);
+    const artisan = useArtisan(conversation?.artisanId);
     const theme = useTheme();
     const router = useRouter();
     const [text, setText] = useState("");
@@ -50,6 +54,12 @@ export default function ChatScreen() {
     useEffect(() => {
         if (conversationId) markRead(conversationId);
     }, [conversationId, markRead]);
+
+    // Live replies from the artisan (RLS scopes rows to this conversation).
+    useEffect(() => {
+        if (!conversationId || !isBackendConfigured()) return;
+        return subscribeToConversation(conversationId, ingest);
+    }, [conversationId, ingest]);
 
     if (!conversation || !artisan) {
         return (

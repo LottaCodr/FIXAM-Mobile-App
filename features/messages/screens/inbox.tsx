@@ -1,7 +1,7 @@
 import { EmptyState } from "@/components/feedback/empty.state";
 import { Screen } from "@/components/layout/Screen";
 import { Avatar } from "@/components/ui/avatar";
-import { getArtisan } from "@/data/mock";
+import { useArtisanLookup } from "@/lib/use-artisan";
 import { useMessageStore } from "@/store/message.store";
 import { useTheme } from "@/theme/useTheme";
 import { formatRelativeTime } from "@/utils/format.date";
@@ -11,6 +11,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 export default function InboxScreen() {
     const theme = useTheme();
     const conversations = useMessageStore((s) => s.conversations);
+    const lookupArtisan = useArtisanLookup();
     const router = useRouter();
 
     return (
@@ -36,7 +37,7 @@ export default function InboxScreen() {
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={{ paddingBottom: 32, flexGrow: 1 }}
                     renderItem={({ item }) => {
-                        const artisan = getArtisan(item.artisanId);
+                        const artisan = lookupArtisan(item.artisanId);
                         return (
                             <Pressable
                                 onPress={() => router.push(`/chat/${item.id}`)}

@@ -1,6 +1,6 @@
 import { json, preflight } from "../_shared/cors.ts";
-import { listBanks } from "../_shared/flutterwave.ts";
 import { fail } from "../_shared/http.ts";
+import { listBanks } from "../_shared/paystack.ts";
 import { requireUser } from "../_shared/supabase.ts";
 
 Deno.serve(async (req) => {
@@ -8,9 +8,20 @@ Deno.serve(async (req) => {
   if (done) return done;
   try {
     await requireUser(req);
-    const country = new URL(req.url).searchParams.get("country") ?? "NG";
-    const result = await listBanks(country);
-    return json({ ok: true, banks: result.data ?? [] });
+    const url = new URL(req.url);
+    const countryParam = (url.searchParams.get("country") ?? "NG").toUpperCase();
+    const country =
+      countryParam === "NG" || countryParam === "NIGERIA" ? "nigeria" : countryParam.toLowerCase();
+    const currency = url.searchParams.get("currency") ?? "NGN";
+
+    const result = await listBanks(country, currency);
+    const banks = (result.data ?? []).map((bank) => ({
+      id: bank.id,
+      code: bank.code,
+      name: bank.name,
+    }));
+
+    return json({ ok: true, provider: "paystack", banks });
   } catch (error) {
     return fail(error);
   }

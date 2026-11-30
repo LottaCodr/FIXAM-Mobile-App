@@ -2,7 +2,7 @@ import { AppHeader } from "@/components/layout/header";
 import { Screen } from "@/components/layout/Screen";
 import { AppButton } from "@/components/ui/buttons";
 import { Avatar } from "@/components/ui/avatar";
-import { getArtisan } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
 import type { JobSchedule } from "@/features/jobs/types";
 import { useAuthStore } from "@/store/auth.store";
 import { useJobStore } from "@/store/job.store";
@@ -32,7 +32,7 @@ const SCHEDULES: { key: JobSchedule; label: string; hint: string }[] = [
 export default function JobRequestScreen() {
     const { artisanId } = useLocalSearchParams<{ artisanId?: string }>();
     const id = Array.isArray(artisanId) ? artisanId[0] : artisanId;
-    const artisan = getArtisan(id ?? "");
+    const artisan = useArtisan(id);
     const theme = useTheme();
     const router = useRouter();
     const user = useAuthStore((s) => s.user);

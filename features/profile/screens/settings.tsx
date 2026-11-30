@@ -55,7 +55,7 @@ export default function SettingsScreen() {
                     }}
                 >
                     <Text style={{ color: theme.colors.primary, fontWeight: "600" }}>
-                        Pay outstanding job (Flutterwave)
+                        Pay outstanding job (Paystack)
                     </Text>
                 </Pressable>
                 <Pressable

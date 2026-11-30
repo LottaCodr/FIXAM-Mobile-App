@@ -79,7 +79,7 @@ export default function DeleteAccountScreen() {
                     </Text>
                 ))}
                 <Text style={{ ...theme.typography.caption, color: theme.colors.textMuted, marginTop: 8 }}>
-                    Flutterwave settlement records may be retained where Nigerian tax or anti-fraud
+                    Paystack settlement records may be retained where Nigerian tax or anti-fraud
                     rules require it. Email hello@fixam.ng if you need an export first.
                 </Text>
                 <View style={{ marginTop: "auto", gap: 10 }}>

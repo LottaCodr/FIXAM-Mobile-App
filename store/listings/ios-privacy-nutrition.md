@@ -12,4 +12,4 @@ App Store Connect → App Privacy. Tracking: **No**.
 | User ID | App functionality | Yes | No |
 | Product interaction | App functionality, Analytics | Yes | No |
 
-Third parties to mention: Supabase (auth/hosting), Flutterwave (payments), Termii or similar (SMS OTP).
+Third parties to mention: Supabase (auth/hosting), Paystack (payments), Termii or similar (SMS OTP).

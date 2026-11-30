@@ -1,6 +1,6 @@
 # FixAm — what is still missing
 
-Research baseline: TaskRabbit, Angi, Uber, Helpline.ng, Jiji Services, Paystack/Flutterwave marketplace patterns, and a Lagos home-services customer journey (discover → trust → book → pay → track → review → rebook).
+Research baseline: TaskRabbit, Angi, Uber, Helpline.ng, Jiji Services, Paystack/Paystack marketplace patterns, and a Lagos home-services customer journey (discover → trust → book → pay → track → review → rebook).
 
 The mobile UI now demonstrates that loop with **in-memory mock data**. Nothing below is optional if FixAm is going to take real money or list real artisans.
 
@@ -16,7 +16,7 @@ The mobile UI now demonstrates that loop with **in-memory mock data**. Nothing b
 - No audit log / job events table.
 - No idempotency keys, rate limits, or webhook inbox.
 
-**This drop adds:** Postgres schema on Supabase, RLS, storage buckets, Edge Functions, typed API client. You still need a live Supabase project + Flutterwave keys to leave mock mode.
+**This drop adds:** Postgres schema on Supabase, RLS, storage buckets, Edge Functions, typed API client. You still need a live Supabase project + Paystack keys to leave mock mode.
 
 ---
 
@@ -28,7 +28,7 @@ The mobile UI now demonstrates that loop with **in-memory mock data**. Nothing b
 | No Google / Apple / Facebook | Supabase social login. Apple is required if you ship Google on iOS. |
 | No session refresh against a real IdP | Access tokens expire; need `supabase.auth` auto-refresh. |
 | No roles | Customer vs artisan vs admin must be enforced in RLS, not the UI. |
-| No KYC / BVN / NIN | Flutterwave payouts and trust. Store hashes only. |
+| No KYC / BVN / NIN | Paystack payouts and trust. Store hashes only. |
 | No device / session list | “Log out everywhere”. |
 | No account deletion | NDPR / Play / App Store. |
 | No linking identities | Phone user later adds Google. |
@@ -37,16 +37,16 @@ The mobile UI now demonstrates that loop with **in-memory mock data**. Nothing b
 
 ---
 
-## 3. Payments (Flutterwave) — was a static card list
+## 3. Payments (Paystack) — was a static card list
 
-Home services in Nigeria must support **card (Visa/Mastercard/Verve), USSD, bank transfer, and NQR**. Flutterwave Standard checkout covers those. Paystack is not used here.
+Home services in Nigeria must support **card (Visa/Mastercard/Verve), USSD, bank transfer, and QR**. Paystack Standard checkout covers those. Paystack is not used here.
 
 Missing before, now designed in:
 
 - Server-side **initialize** (`POST /v3/payments`) — secret key never on the device.
 - Hosted checkout opened in-app (`expo-web-browser`).
 - **Verify** after redirect (`GET /v3/transactions/:id/verify` + amount/currency/`tx_ref` checks).
-- **Webhooks** (`verif-hash` on v3, `flutterwave-signature` HMAC-SHA256 on v4) with an idempotent `webhook_events` table.
+- **Webhooks** (`verif-hash` on v3, `paystack-signature` HMAC-SHA256 on v4) with an idempotent `webhook_events` table.
 - **Escrow model:** customer pays → funds sit as `paid` on the job → on complete, **transfer** to artisan bank minus platform fee.
 - **Payouts** (`POST /v3/transfers`) + transfer webhooks.
 - **Name enquiry** (`POST /v3/accounts/resolve`) before saving artisan bank details.
@@ -144,7 +144,7 @@ Schema supports `artisan_profiles`, bank details, verification status. The artis
 ## 11. Compliance & Nigeria-specific
 
 - NDPR privacy policy and consent log.
-- Flutterwave live-mode KYC (business CAC, directors).
+- Paystack live-mode KYC (business CAC, directors).
 - CBN / PSSP constraints if you hold customer balances (escrow wording + settlement).
 - SMS DND / sender-ID registration (Termii).
 - Tax (WHT on artisan payouts) — not calculated.
@@ -157,7 +157,7 @@ Schema supports `artisan_profiles`, bank details, verification status. The artis
 - Dark mode token exists in a store, not applied.
 - No i18n (Pidgin, Yoruba, Igbo, Hausa).
 - No offline queue.
-- No E2E tests, no contract tests against Flutterwave fixtures.
+- No E2E tests, no contract tests against Paystack fixtures.
 - No App Store / Play listing, crash-free monitoring, or store ratings prompt.
 - Maps, image picker, document picker not installed.
 - Accessibility is partial.
@@ -170,7 +170,7 @@ Schema supports `artisan_profiles`, bank details, verification status. The artis
 
 - Full Supabase schema + RLS + storage + seed categories/artisans.
 - Edge Functions: payments initialize/verify/webhook, payouts, banks list/resolve, job create/transition, referrals.
-- Flutterwave v3 Standard + transfers, documented test cards.
+- Paystack v3 Standard + transfers, documented test cards.
 - App client: Supabase + social login + payment checkout + payout account, mock fallback if env is empty.
 
 **Still later**

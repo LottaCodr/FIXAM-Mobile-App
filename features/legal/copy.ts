@@ -5,15 +5,15 @@ export const PRIVACY_SECTIONS = [
     },
     {
         title: "Data we collect",
-        body: "Account: name, phone number, email, passwordless login tokens. Jobs: address, issue description, photos you attach, schedule. Payments: amount, Flutterwave transaction reference, masked card last-4 if you save a method. We do not store full card numbers or CVV. Device: app version and crash diagnostics. We do not collect advertising IDs and we do not track you across other companies’ apps.",
+        body: "Account: name, phone number, email, passwordless login tokens. Jobs: address, issue description, photos you attach, schedule. Payments: amount, Paystack transaction reference, masked card last-4 if you save a method. We do not store full card numbers or CVV. Device: app version and crash diagnostics. We do not collect advertising IDs and we do not track you across other companies’ apps.",
     },
     {
         title: "How we use it",
-        body: "To create your account, match you with artisans, process Flutterwave payments and payouts, send job and OTP messages, prevent fraud, and improve the product. Legal bases include contract (providing the service) and legitimate interests (security).",
+        body: "To create your account, match you with artisans, process Paystack payments and payouts, send job and OTP messages, prevent fraud, and improve the product. Legal bases include contract (providing the service) and legitimate interests (security).",
     },
     {
         title: "Who we share with",
-        body: "Supabase (hosting and auth), Flutterwave (payments), and an SMS provider such as Termii for one-time codes. Artisans see the job address and your first name so they can do the work. We do not sell personal data.",
+        body: "Supabase (hosting and auth), Paystack (payments), and an SMS provider such as Termii for one-time codes. Artisans see the job address and your first name so they can do the work. We do not sell personal data.",
     },
     {
         title: "Retention and deletion",
@@ -32,7 +32,7 @@ export const PRIVACY_SECTIONS = [
 export const TERMS_SECTIONS = [
     {
         title: "The service",
-        body: "FixAm is a marketplace. We introduce you to independent artisans. Artisans are not FixAm employees. You contract with the artisan for the work, and you pay through FixAm / Flutterwave.",
+        body: "FixAm is a marketplace. We introduce you to independent artisans. Artisans are not FixAm employees. You contract with the artisan for the work, and you pay through FixAm / Paystack.",
     },
     {
         title: "Accounts",
@@ -44,7 +44,7 @@ export const TERMS_SECTIONS = [
     },
     {
         title: "Payments",
-        body: "Prices are in Nigerian Naira. Flutterwave processes cards, bank transfer, USSD and NQR. Funds for a job may be held and released to the artisan after completion, minus FixAm’s platform fee. Chargebacks and refunds are handled case by case.",
+        body: "Prices are in Nigerian Naira. Paystack processes cards, bank transfer, USSD and QR. Funds for a job may be held and released to the artisan after completion, minus FixAm’s platform fee. Chargebacks and refunds are handled case by case.",
     },
     {
         title: "Acceptable use",

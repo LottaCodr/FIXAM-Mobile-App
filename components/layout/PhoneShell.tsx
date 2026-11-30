@@ -40,9 +40,6 @@ export function PhoneShell({ children }: { children: ReactNode }) {
                     backgroundColor: "#fff",
                     borderWidth: 10,
                     borderColor: "#111827",
-                    ...(Platform.OS === "web"
-                        ? ({ boxShadow: "0 30px 80px rgba(0,0,0,0.45)" } as object)
-                        : {}),
                 }}
             >
                 <View

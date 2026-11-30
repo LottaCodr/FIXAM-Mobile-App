@@ -6,12 +6,14 @@ import { useTheme } from "@/theme/useTheme";
 import { formatRelativeTime } from "@/utils/format.date";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 const ICONS = {
     job: "briefcase-outline",
     promo: "gift-outline",
     message: "chatbubble-outline",
+    payment: "card-outline",
     system: "information-circle-outline",
 } as const;
 
@@ -20,7 +22,12 @@ export default function NotificationsScreen() {
     const items = useNotificationStore((s) => s.items);
     const markRead = useNotificationStore((s) => s.markRead);
     const markAllRead = useNotificationStore((s) => s.markAllRead);
+    const sync = useNotificationStore((s) => s.sync);
     const router = useRouter();
+
+    useEffect(() => {
+        void sync();
+    }, [sync]);
 
     return (
         <Screen padded={false}>

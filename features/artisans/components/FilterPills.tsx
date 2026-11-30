@@ -23,9 +23,15 @@ export function FilterPills({ sort, onSort, onOpenFilters, activeFilterCount }: 
         <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            // A horizontal ScrollView defaults to flexGrow/flexShrink:1, which
+            // made it stretch vertically next to the list and turned the pills
+            // into tall capsules. Keep it content-sized and top-aligned.
+            style={{ flexGrow: 0, flexShrink: 0 }}
             contentContainerStyle={{
+                alignItems: "center",
                 gap: theme.spacing[2],
                 paddingBottom: theme.spacing[3],
+                paddingRight: theme.spacing[4],
             }}
         >
             <Pressable

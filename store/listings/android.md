@@ -1,12 +1,12 @@
 # Google Play listing
 
 **Title:** FixAm  
-**Short description (80):** Book verified artisans in Lagos. Pay with Flutterwave.  
+**Short description (80):** Book verified artisans in Lagos. Pay with Paystack.  
 **Full description:**
 
 Need a plumber, electrician or AC repair today? FixAm shows verified artisans near you, with ratings, distance and clear Naira prices.
 
-Request a job, pay with card, bank transfer, USSD or NQR (Flutterwave), then track the work until it’s done.
+Request a job, pay with card, bank transfer, USSD or QR (Paystack), then track the work until it’s done.
 
 • Verified tradespeople  
 • In-app chat  

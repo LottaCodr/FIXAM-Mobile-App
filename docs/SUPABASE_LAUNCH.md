@@ -75,7 +75,7 @@ Integrity rails worth knowing about:
   migration existed (e.g. Glimms accounts). The app calls it as a fallback in
   `features/auth/services.ts`.
 - Profiles are protected by `trg_profiles_guard`: clients cannot change `role`,
-  `referral_code`, `referred_by`, `flutterwave_customer_id`, `created_at`.
+  `referral_code`, `referred_by`, `paystack_customer_id`, `created_at`.
 - Artisans are protected by `trg_artisans_guard`: clients cannot set `verified`,
   `verification_status`, `rating`, `review_count`, `jobs_done`, `user_id`; a payout
   account change does not let them overwrite the resolved account name.
@@ -135,29 +135,41 @@ Folder 1 must always be the uploader's uid — policies rely on it.
 
 ---
 
-## 7. Edge Functions (not deployed yet)
+## 7. Edge Functions (deployed)
+
+**Status:** all 11 functions are live on the project (`ACTIVE`, v1) —
+`jobs-create`, `jobs-transition`, `payments-initialize`, `payments-verify`,
+`payments-webhook`, `payouts-create`, `payouts-webhook`, `banks-list`,
+`banks-resolve`, `account-delete`, `referrals-redeem`. The only thing missing is
+the Paystack secret key, which the app owner must paste in
+**Project Settings → Edge Functions → Secrets** (or `supabase secrets set`).
+
+Re-deploy after changing anything under `supabase/functions/`:
 
 ```bash
 supabase login
 supabase link --project-ref voixaupwvfvsjrlzanpe
 supabase secrets set \
-  FLW_SECRET_KEY=FLWSECK_TEST-… \
-  FLW_PUBLIC_KEY=FLWPUBK_TEST-… \
-  FLW_SECRET_HASH=<long random> \
-  FLW_ENV=test \
-  EXPO_PUBLIC_PAYMENT_REDIRECT=fixam://payment/callback
+  PAYSTACK_SECRET_KEY=sk_test_… \
+  PAYSTACK_MODE=test \
+  PAYMENT_CALLBACK_URL=fixam://payment/callback
 supabase functions deploy      # deploys all 11 functions with _shared/
 ```
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are injected by
 Supabase automatically — do not set them yourself.
 
-Webhook URLs (Flutterwave Dashboard → Settings → Webhooks), secret hash = `FLW_SECRET_HASH`:
+Webhook URLs (Paystack Dashboard → Settings → API Keys & Webhooks). Paystack
+signs every request with `x-paystack-signature` = HMAC-SHA512(raw body,
+`PAYSTACK_SECRET_KEY`), so there is no separate webhook secret to paste:
 
 - `https://voixaupwvfvsjrlzanpe.supabase.co/functions/v1/payments-webhook`
 - `https://voixaupwvfvsjrlzanpe.supabase.co/functions/v1/payouts-webhook`
 
 Functions touching money must run as `service_role` (they already do). RLS stays on.
+Because a single-file upload cannot resolve `../_shared/…`, dashboard/API deploys
+use the flattened bundles from `node scripts/bundle-functions.mjs`; the Supabase
+CLI bundles the modular sources directly. See `supabase/functions/README.md`.
 
 ---
 
@@ -203,7 +215,7 @@ eas submit --profile production --platform android
 ```
 
 Android package `ng.fixam.app`, iOS bundle `ng.fixam.app`, deep-link scheme `fixam`.
-Keep Expo/Flutterwave **secret** keys in EAS secrets, never in `eas.json`.
+Keep Expo/Paystack **secret** keys in EAS secrets, never in `eas.json`.
 
 ---
 
@@ -231,8 +243,9 @@ Run against the live project on 2026-11-30:
 ## 11. Known gaps before launch
 
 1. **SMS provider** not configured → phone OTP cannot be delivered (§5).
-2. **Flutterwave keys** are not set and no Edge Functions are deployed (§7). Until then the
-   app runs against the database for auth/catalog/jobs-read but payments fail.
+2. **Paystack secret key** is not set yet (§7). The Edge Functions are deployed and
+   return `PAYSTACK_SECRET_KEY is not set` until it is added; every other database path
+   (auth, catalog, jobs, chat, notifications, saved artisans) is live.
 3. **Glimms' own tables have RLS enabled with zero policies**, so those tables are currently
    service-role only. That is Glimms' codebase to finish; it does not affect FixAm.
 4. **Demo listings** (12 artisans, 4 reviews, `user_id is null`) are in the production
