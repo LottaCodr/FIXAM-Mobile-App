@@ -11,7 +11,6 @@ type MessageState = {
     messages: ChatMessage[];
 
     getConversation: (id: string) => Conversation | undefined;
-    messagesFor: (conversationId: string) => ChatMessage[];
     unreadCount: () => number;
     markRead: (conversationId: string) => void;
     sendMessage: (conversationId: string, text: string) => void;
@@ -24,22 +23,25 @@ export const useMessageStore = create<MessageState>((set, get) => ({
 
     getConversation: (id) => get().conversations.find((c) => c.id === id),
 
-    messagesFor: (conversationId) =>
-        get()
-            .messages.filter((m) => m.conversationId === conversationId)
-            .sort(
-                (a, b) =>
-                    new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-            ),
+    // NOTE: never add a `messagesFor()` helper and call it inside a Zustand
+    // selector. It would return a brand-new array on every render, so the
+    // subscription would notify forever ("Maximum update depth exceeded").
+    // Components select `messages` (stable reference) and filter with useMemo.
 
     unreadCount: () => get().conversations.reduce((sum, c) => sum + c.unread, 0),
 
     markRead: (conversationId) =>
-        set((state) => ({
-            conversations: state.conversations.map((c) =>
-                c.id === conversationId ? { ...c, unread: 0 } : c,
-            ),
-        })),
+        set((state) => {
+            const target = state.conversations.find((c) => c.id === conversationId);
+            // Nothing to do: return the same state object so subscribers are
+            // not re-rendered (this ran on every chat screen mount).
+            if (!target || target.unread === 0) return state;
+            return {
+                conversations: state.conversations.map((c) =>
+                    c.id === conversationId ? { ...c, unread: 0 } : c,
+                ),
+            };
+        }),
 
     sendMessage: (conversationId, text) => {
         const trimmed = text.trim();

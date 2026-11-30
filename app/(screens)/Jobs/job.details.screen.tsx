@@ -5,21 +5,51 @@ import JobPhoto from "@/features/jobs/components/job.photo";
 import { PaymentCard } from "@/features/jobs/components/payment.card";
 import { Section } from "@/features/jobs/components/section";
 import StatusPills from "@/features/jobs/components/status.pills";
-import StickyActions from "@/features/jobs/components/sticky.actions";
-import { useTheme } from "@/theme/ThemeProvider";
+import { StickyActions } from "@/features/jobs/components/sticky.actions";
+import { getArtisan } from "@/data/mock";
+import { useJobStore } from "@/store/job.store";
+import { useMessageStore } from "@/store/message.store";
+import { useTheme } from "@/theme/useTheme";
 import { Ionicons } from "@expo/vector-icons";
-import {
-    View,
-    Text,
-    ScrollView,
-} from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 export default function JobDetailsScreen() {
     const theme = useTheme();
+    const router = useRouter();
+    const { id } = useLocalSearchParams<{ id?: string }>();
+    const jobId = Array.isArray(id) ? id[0] : id;
+    const job = useJobStore((s) => s.jobs.find((j) => j.id === jobId));
+    const artisan = job ? getArtisan(job.artisanId) : undefined;
+    const ensureConversation = useMessageStore((s) => s.ensureConversation);
+
+    if (!job || !artisan) {
+        return (
+            <Screen padded={false}>
+                <View
+                    style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: theme.spacing[4],
+                        padding: theme.spacing[4],
+                    }}
+                >
+                    <Pressable onPress={() => router.back()} hitSlop={12}>
+                        <Ionicons name="arrow-back" size={24} color={theme.colors.textPrimary} />
+                    </Pressable>
+                    <Text style={{ ...theme.typography.h3 }}>Job Details</Text>
+                </View>
+                <View style={{ padding: 24 }}>
+                    <Text style={{ color: theme.colors.textSecondary }}>
+                        We couldn’t find that job.
+                    </Text>
+                </View>
+            </Screen>
+        );
+    }
 
     return (
         <Screen padded={false}>
-            {/* Header */}
             <View
                 style={{
                     flexDirection: "row",
@@ -28,16 +58,21 @@ export default function JobDetailsScreen() {
                     padding: theme.spacing[4],
                 }}
             >
-                <Ionicons name="arrow-back" size={24} />
-                <Text
-                    style={{
-                        fontSize: theme.typography.h3?.fontSize ?? 18,
-                        fontWeight: theme.typography.h3?.fontWeight ?? "bold",
-                    }}
+                <Pressable onPress={() => router.back()} hitSlop={12}>
+                    <Ionicons name="arrow-back" size={24} color={theme.colors.textPrimary} />
+                </Pressable>
+                <Text style={{ ...theme.typography.h3 }}>Job Details</Text>
+                <Pressable
+                    onPress={() => router.push(`/job/${job.id}`)}
+                    hitSlop={12}
+                    accessibilityLabel="Open live tracking"
                 >
-                    Job Details
-                </Text>
-                <Ionicons name="share-social-outline" size={22} />
+                    <Ionicons
+                        name="navigate-outline"
+                        size={22}
+                        color={theme.colors.textPrimary}
+                    />
+                </Pressable>
             </View>
 
             <ScrollView
@@ -47,52 +82,60 @@ export default function JobDetailsScreen() {
                     paddingBottom: 180,
                 }}
             >
-                {/* Status Pills */}
                 <View
                     style={{
                         flexDirection: "row",
+                        alignItems: "center",
                         gap: theme.spacing[3],
                         marginBottom: theme.spacing[5],
                     }}
                 >
-                    <StatusPills />
-                    <JobIdPill />
+                    <StatusPills status={job.status} />
+                    <JobIdPill id={job.id} />
                 </View>
 
-                {/* Artisan Summary */}
-                <ArtisanSummary />
+                <ArtisanSummary artisan={artisan} />
 
-                {/* Service Description */}
-                <Section title="Service Provided">
-                    Fixed leaking kitchen pipe and replaced u-bend. The work involved
-                    replacing the main seal and pressure testing the system to ensure
-                    no further leaks occur.
-                </Section>
+                <Section title="Service Provided">{job.description}</Section>
 
-                {/* Job Photos */}
-                <Text
-                    style={{
-                        fontSize: theme.typography.h3?.fontSize ?? 18,
-                        fontWeight: theme.typography.h3?.fontWeight ?? "bold",
-                        marginTop: theme.spacing[6],
-                        marginBottom: theme.spacing[3],
-                    }}
-                >
-                    Job Photos
-                </Text>
+                <Section title="Location">{job.address}</Section>
 
-                <View style={{ flexDirection: "row", gap: theme.spacing[3] }}>
-                    <JobPhoto uri="https://images.unsplash.com/photo-1581578731548-c64695cc6952" />
-                    <JobPhoto uri="https://images.unsplash.com/photo-1604066867775-43f48e3957d8" />
-                    <JobPhoto uri="https://images.unsplash.com/photo-1581092334651-ddf26d9a09d1" />
-                </View>
+                {job.photos.length > 0 ? (
+                    <>
+                        <Text
+                            style={{
+                                ...theme.typography.h4,
+                                marginTop: theme.spacing[6],
+                                marginBottom: theme.spacing[3],
+                            }}
+                        >
+                            Job Photos
+                        </Text>
+                        <View style={{ flexDirection: "row", gap: theme.spacing[3] }}>
+                            {job.photos.map((uri) => (
+                                <JobPhoto key={uri} uri={uri} />
+                            ))}
+                        </View>
+                    </>
+                ) : null}
 
-                {/* Payment Breakdown */}
-                <PaymentCard />
+                <PaymentCard
+                    serviceFee={job.amount}
+                    partsAmount={job.partsAmount}
+                    date={job.createdAt}
+                />
             </ScrollView>
 
-            {/* Sticky Actions */}
-            <StickyActions />
+            <StickyActions
+                primaryLabel="Track job"
+                onPrimary={() => router.push(`/job/${job.id}`)}
+                secondaryLabel="Message artisan"
+                onSecondary={() => {
+                    const conversationId = ensureConversation(artisan.id);
+                    router.push(`/chat/${conversationId}`);
+                }}
+                hint={job.scheduledLabel}
+            />
         </Screen>
     );
 }
