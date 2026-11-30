@@ -9,7 +9,7 @@ export const DEMO_USER: User = {
     firstName: "Lotanna",
     phone: "0803 441 2290",
     email: "lotanna@fixam.ng",
-    avatar: "https://i.pravatar.cc/200?img=12",
+    avatar: "",
     location: "Lekki Phase 1",
     address: "14 Admiralty Way, Lekki Phase 1, Lagos",
     referralCode: "LOTANNA20",
@@ -35,7 +35,7 @@ export const ARTISANS: Artisan[] = [
         distance: 1.2,
         price: 6500,
         priceMax: 18000,
-        avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+        avatar: "avatar:chinedu-okonkwo",
         cover: "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=1200&q=80",
         verified: true,
         yearsExp: 8,
@@ -52,14 +52,14 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Emeka Obi",
-                avatar: "https://randomuser.me/api/portraits/men/11.jpg",
+                avatar: "avatar:emeka-obi",
                 rating: 5,
                 comment: "Fixed a major kitchen leak in under an hour. Very tidy and explained everything.",
                 createdAt: "2026-08-16T09:00:00.000Z",
             },
             {
                 name: "Amina Yusuf",
-                avatar: "https://randomuser.me/api/portraits/women/44.jpg",
+                avatar: "",
                 rating: 5,
                 comment: "On time, fair price, and the tap hasn't dripped since. Highly recommend.",
                 createdAt: "2026-08-10T14:20:00.000Z",
@@ -76,7 +76,7 @@ export const ARTISANS: Artisan[] = [
         distance: 2.4,
         price: 8000,
         priceMax: 25000,
-        avatar: "https://randomuser.me/api/portraits/women/65.jpg",
+        avatar: "avatar:aisha-bello",
         cover: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1200&q=80",
         verified: true,
         yearsExp: 6,
@@ -92,7 +92,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Tunde Adebayo",
-                avatar: "https://randomuser.me/api/portraits/men/22.jpg",
+                avatar: "avatar:tunde-adebayo",
                 rating: 5,
                 comment: "Rewired my living room and installed new pendants. Clean work.",
                 createdAt: "2026-08-12T11:00:00.000Z",
@@ -109,7 +109,7 @@ export const ARTISANS: Artisan[] = [
         distance: 3.8,
         price: 7000,
         priceMax: 20000,
-        avatar: "https://randomuser.me/api/portraits/men/45.jpg",
+        avatar: "avatar:tunde-adebayo",
         cover: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1200&q=80",
         verified: true,
         yearsExp: 5,
@@ -124,7 +124,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Ngozi Eze",
-                avatar: "https://randomuser.me/api/portraits/women/21.jpg",
+                avatar: "avatar:ngozi-eze",
                 rating: 4,
                 comment: "Came same day and restored power. Would book again.",
                 createdAt: "2026-08-04T16:00:00.000Z",
@@ -141,7 +141,7 @@ export const ARTISANS: Artisan[] = [
         distance: 4.1,
         price: 5500,
         priceMax: 15000,
-        avatar: "https://randomuser.me/api/portraits/women/33.jpg",
+        avatar: "avatar:ngozi-eze",
         cover: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=1200&q=80",
         verified: true,
         yearsExp: 4,
@@ -156,7 +156,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Ibrahim Musa",
-                avatar: "https://randomuser.me/api/portraits/men/52.jpg",
+                avatar: "avatar:ibrahim-musa",
                 rating: 5,
                 comment: "Unblocked my drain quickly and advised on prevention.",
                 createdAt: "2026-07-28T10:00:00.000Z",
@@ -173,7 +173,7 @@ export const ARTISANS: Artisan[] = [
         distance: 2.9,
         price: 12000,
         priceMax: 45000,
-        avatar: "https://randomuser.me/api/portraits/men/75.jpg",
+        avatar: "avatar:ibrahim-musa",
         cover: "https://images.unsplash.com/photo-1631545806609-35cdad729548?w=1200&q=80",
         verified: true,
         yearsExp: 9,
@@ -189,7 +189,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Funke Adeyemi",
-                avatar: "https://randomuser.me/api/portraits/women/68.jpg",
+                avatar: "avatar:funke-adeyemi",
                 rating: 5,
                 comment: "My sitting room AC is ice cold again. Professional from start to finish.",
                 createdAt: "2026-08-14T13:10:00.000Z",
@@ -206,7 +206,7 @@ export const ARTISANS: Artisan[] = [
         distance: 5.2,
         price: 25000,
         priceMax: 180000,
-        avatar: "https://randomuser.me/api/portraits/women/12.jpg",
+        avatar: "avatar:funke-adeyemi",
         cover: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=1200&q=80",
         verified: true,
         yearsExp: 7,
@@ -222,7 +222,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Blessing Okoro",
-                avatar: "https://randomuser.me/api/portraits/women/47.jpg",
+                avatar: "",
                 rating: 5,
                 comment: "Our bedroom looks brand new. She protected the furniture perfectly.",
                 createdAt: "2026-08-01T09:40:00.000Z",
@@ -239,7 +239,7 @@ export const ARTISANS: Artisan[] = [
         distance: 1.8,
         price: 15000,
         priceMax: 60000,
-        avatar: "https://randomuser.me/api/portraits/men/18.jpg",
+        avatar: "avatar:emeka-obi",
         cover: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1200&q=80",
         verified: true,
         yearsExp: 5,
@@ -255,7 +255,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Amaka Chukwu",
-                avatar: "https://randomuser.me/api/portraits/women/55.jpg",
+                avatar: "",
                 rating: 4,
                 comment: "Thorough clean after our party. Kitchen was spotless.",
                 createdAt: "2026-08-08T17:00:00.000Z",
@@ -272,7 +272,7 @@ export const ARTISANS: Artisan[] = [
         distance: 3.3,
         price: 10000,
         priceMax: 80000,
-        avatar: "https://randomuser.me/api/portraits/men/41.jpg",
+        avatar: "avatar:segun-adewale",
         cover: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1200&q=80",
         verified: true,
         yearsExp: 11,
@@ -287,7 +287,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Lotanna Okeke",
-                avatar: "https://i.pravatar.cc/200?img=12",
+                avatar: "",
                 rating: 5,
                 comment: "Changed my AVR and serviced the set. Starts first pull now.",
                 createdAt: "2026-07-20T12:00:00.000Z",
@@ -304,7 +304,7 @@ export const ARTISANS: Artisan[] = [
         distance: 6.1,
         price: 18000,
         priceMax: 220000,
-        avatar: "https://randomuser.me/api/portraits/women/79.jpg",
+        avatar: "avatar:fatima-yusuf",
         cover: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=1200&q=80",
         verified: true,
         yearsExp: 6,
@@ -320,7 +320,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Ifeanyi Nwosu",
-                avatar: "https://randomuser.me/api/portraits/men/29.jpg",
+                avatar: "avatar:ifeanyi-nwosu",
                 rating: 5,
                 comment: "Built a wardrobe that looks factory-made. Excellent craft.",
                 createdAt: "2026-07-15T15:30:00.000Z",
@@ -337,7 +337,7 @@ export const ARTISANS: Artisan[] = [
         distance: 4.7,
         price: 12000,
         priceMax: 90000,
-        avatar: "https://randomuser.me/api/portraits/men/36.jpg",
+        avatar: "avatar:ifeanyi-nwosu",
         cover: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&q=80",
         verified: true,
         yearsExp: 8,
@@ -353,7 +353,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Chioma Ade",
-                avatar: "https://randomuser.me/api/portraits/women/8.jpg",
+                avatar: "",
                 rating: 5,
                 comment: "Front lawn looks like a hotel garden. Will retain him monthly.",
                 createdAt: "2026-08-05T08:20:00.000Z",
@@ -370,7 +370,7 @@ export const ARTISANS: Artisan[] = [
         distance: 2.1,
         price: 18000,
         priceMax: 75000,
-        avatar: "https://randomuser.me/api/portraits/women/28.jpg",
+        avatar: "",
         cover: "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=1200&q=80",
         verified: true,
         yearsExp: 6,
@@ -385,7 +385,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Kemi Balogun",
-                avatar: "https://randomuser.me/api/portraits/women/17.jpg",
+                avatar: "",
                 rating: 5,
                 comment: "Best post-renovation clean we've had. Windows, grout, everything.",
                 createdAt: "2026-08-11T10:15:00.000Z",
@@ -402,7 +402,7 @@ export const ARTISANS: Artisan[] = [
         distance: 7.4,
         price: 11000,
         priceMax: 40000,
-        avatar: "https://randomuser.me/api/portraits/women/50.jpg",
+        avatar: "",
         cover: "https://images.unsplash.com/photo-1631545806609-35cdad729548?w=1200&q=80",
         verified: false,
         yearsExp: 3,
@@ -415,7 +415,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "David Banjo",
-                avatar: "https://randomuser.me/api/portraits/men/9.jpg",
+                avatar: "",
                 rating: 4,
                 comment: "Good service, arrived a bit late but did a solid job.",
                 createdAt: "2026-07-30T18:00:00.000Z",

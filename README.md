@@ -13,10 +13,16 @@ No keys needed. Demo OTP is `123456`. Social login and live charges stay disable
 
 ## Run with a real backend
 
-1. Read [docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md) — everything still missing.
-2. Follow [docs/BACKEND.md](docs/BACKEND.md) — Supabase schema, RLS, Edge Functions.
-3. Follow [docs/FLUTTERWAVE.md](docs/FLUTTERWAVE.md) — checkout, webhooks, payouts, test cards.
-4. Copy `.env.example` → `.env`.
+The Supabase backend is **live** on the shared Glimms project (`voixaupwvfvsjrlzanpe`) —
+schema, RLS, storage, realtime and the catalog seed are already applied. Read
+[docs/SUPABASE_LAUNCH.md](docs/SUPABASE_LAUNCH.md) for what exists and what is still
+required before real money moves.
+
+1. Read [docs/SUPABASE_LAUNCH.md](docs/SUPABASE_LAUNCH.md) — deployed schema, security model, launch runbook.
+2. Read [docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md) — everything still missing.
+3. Follow [docs/BACKEND.md](docs/BACKEND.md) — Edge Functions and Flutterwave wiring.
+4. Follow [docs/FLUTTERWAVE.md](docs/FLUTTERWAVE.md) — checkout, webhooks, payouts, test cards.
+5. Copy `.env.example` → `.env` (the URL and public key are already filled in for EAS).
 
 ```bash
 supabase db push

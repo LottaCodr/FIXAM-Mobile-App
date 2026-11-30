@@ -7,7 +7,7 @@ import { useTheme } from "@/theme/useTheme";
 import { formatTime } from "@/utils/format.date";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     FlatList,
     KeyboardAvoidingView,
@@ -24,7 +24,21 @@ export default function ChatScreen() {
     const conversation = useMessageStore((s) =>
         s.conversations.find((c) => c.id === conversationId),
     );
-    const messages = useMessageStore((s) => s.messagesFor(conversationId ?? ""));
+    // Select the raw array (stable reference) and derive with useMemo.
+    // Calling s.messagesFor() inside a selector returns a brand-new array on
+    // every render, which makes Zustand notify forever -> "Maximum update
+    // depth exceeded" when the chat screen mounts.
+    const allMessages = useMessageStore((s) => s.messages);
+    const messages = useMemo(
+        () =>
+            allMessages
+                .filter((m) => m.conversationId === conversationId)
+                .sort(
+                    (a, b) =>
+                        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+                ),
+        [allMessages, conversationId],
+    );
     const sendMessage = useMessageStore((s) => s.sendMessage);
     const markRead = useMessageStore((s) => s.markRead);
     const artisan = conversation ? getArtisan(conversation.artisanId) : undefined;

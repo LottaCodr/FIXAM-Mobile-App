@@ -1,3 +1,4 @@
+import { resolveAvatarSource } from "@/data/avatars";
 import { useTheme } from "@/theme/useTheme";
 import { Image, Text, View } from "react-native";
 
@@ -10,6 +11,7 @@ type Props = {
 
 export function Avatar({ uri, name, size = 48, online }: Props) {
     const { colors } = useTheme();
+    const source = resolveAvatarSource(uri);
     const initials =
         name
             ?.split(" ")
@@ -20,9 +22,9 @@ export function Avatar({ uri, name, size = 48, online }: Props) {
 
     return (
         <View style={{ width: size, height: size }}>
-            {uri ? (
+            {source ? (
                 <Image
-                    source={{ uri }}
+                    source={source}
                     style={{
                         width: size,
                         height: size,

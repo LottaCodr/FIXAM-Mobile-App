@@ -1,11 +1,15 @@
--- FixAm core schema
--- Postgres 15 + Supabase Auth. Amounts are NGN major units (naira), matching Flutterwave v3.
+-- ===========================================================================
+-- FixAm — 0001 core schema
+-- Runs inside the shared "Glimms Mobile" Supabase project.
+-- Tenancy rule: FixAm owns public.profiles/artisans/jobs/... only.
+-- Glimms tables (users, design_jobs, subscriptions, ...) are never touched.
+-- Amounts are NGN major units (naira), matching Flutterwave v3.
+-- ===========================================================================
 
-create extension if not exists "pgcrypto";
-create extension if not exists "citext";
+create extension if not exists pgcrypto with schema extensions;
 
 -- ---------------------------------------------------------------------------
--- Enums
+-- Enums (guarded so the migration is re-runnable)
 -- ---------------------------------------------------------------------------
 do $$ begin
   create type public.user_role as enum ('customer', 'artisan', 'admin');
@@ -60,14 +64,18 @@ exception when duplicate_object then null; end $$;
 create table if not exists public.platform_settings (
   id int primary key default 1 check (id = 1),
   currency text not null default 'NGN',
-  platform_fee_bps int not null default 1000, -- 10%
-  min_job_amount numeric(12,2) not null default 2000,
-  max_job_amount numeric(12,2) not null default 2000000,
+  platform_fee_bps int not null default 1000 check (platform_fee_bps between 0 and 5000),
+  min_job_amount numeric(12,2) not null default 2000 check (min_job_amount >= 0),
+  max_job_amount numeric(12,2) not null default 2000000 check (max_job_amount > 0),
   escrow_enabled boolean not null default true,
+  support_email text not null default 'hello@fixam.ng',
   updated_at timestamptz not null default now()
 );
 
 insert into public.platform_settings (id) values (1) on conflict (id) do nothing;
+
+comment on table public.platform_settings is
+  'Single-row FixAm configuration. Fee is basis points of the job amount (1000 = 10%).';
 
 create table if not exists public.categories (
   id text primary key,
@@ -81,7 +89,7 @@ create table if not exists public.categories (
 );
 
 -- ---------------------------------------------------------------------------
--- Users
+-- Identity
 -- ---------------------------------------------------------------------------
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -89,7 +97,7 @@ create table if not exists public.profiles (
   full_name text,
   first_name text,
   phone text,
-  email citext,
+  email text,
   avatar_url text,
   location text,
   address text,
@@ -106,6 +114,10 @@ create table if not exists public.profiles (
 
 create index if not exists profiles_phone_idx on public.profiles (phone);
 create index if not exists profiles_role_idx on public.profiles (role);
+create index if not exists profiles_email_lower_idx on public.profiles (lower(email));
+
+comment on table public.profiles is
+  'FixAm app user, 1:1 with auth.users. role is server-controlled (see fixam_profiles_guard).';
 
 create table if not exists public.addresses (
   id uuid primary key default gen_random_uuid(),
@@ -119,6 +131,8 @@ create table if not exists public.addresses (
   created_at timestamptz not null default now()
 );
 
+create index if not exists addresses_user_idx on public.addresses (user_id);
+
 create table if not exists public.artisans (
   id uuid primary key default gen_random_uuid(),
   user_id uuid unique references public.profiles (id) on delete set null,
@@ -126,12 +140,12 @@ create table if not exists public.artisans (
   name text not null,
   skill text not null,
   about text,
-  years_exp int not null default 0,
-  price_min numeric(12,2) not null default 0,
-  price_max numeric(12,2) not null default 0,
-  rating numeric(3,2) not null default 0,
-  review_count int not null default 0,
-  jobs_done int not null default 0,
+  years_exp int not null default 0 check (years_exp >= 0),
+  price_min numeric(12,2) not null default 0 check (price_min >= 0),
+  price_max numeric(12,2) not null default 0 check (price_max >= 0),
+  rating numeric(3,2) not null default 0 check (rating between 0 and 5),
+  review_count int not null default 0 check (review_count >= 0),
+  jobs_done int not null default 0 check (jobs_done >= 0),
   distance_km numeric(6,2),
   avatar_url text,
   cover_url text,
@@ -153,6 +167,10 @@ create table if not exists public.artisans (
 
 create index if not exists artisans_category_idx on public.artisans (category_id);
 create index if not exists artisans_rating_idx on public.artisans (rating desc);
+create index if not exists artisans_online_idx on public.artisans (online, category_id);
+
+comment on table public.artisans is
+  'Public artisan listing. Listing rows may exist before a user claims them (user_id null).';
 
 create table if not exists public.artisan_portfolio (
   id uuid primary key default gen_random_uuid(),
@@ -161,6 +179,8 @@ create table if not exists public.artisan_portfolio (
   caption text,
   sort_order int not null default 0
 );
+
+create index if not exists artisan_portfolio_artisan_idx on public.artisan_portfolio (artisan_id, sort_order);
 
 create table if not exists public.saved_artisans (
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -172,9 +192,12 @@ create table if not exists public.saved_artisans (
 -- ---------------------------------------------------------------------------
 -- Jobs
 -- ---------------------------------------------------------------------------
+create sequence if not exists public.job_ref_seq as bigint start 4001;
+
 create table if not exists public.jobs (
   id uuid primary key default gen_random_uuid(),
-  public_ref text unique not null,
+  public_ref text unique not null
+    default ('FX-' || lpad(nextval('public.job_ref_seq')::text, 4, '0')),
   customer_id uuid not null references public.profiles (id),
   artisan_id uuid not null references public.artisans (id),
   category_id text not null references public.categories (id),
@@ -187,10 +210,10 @@ create table if not exists public.jobs (
   schedule public.job_schedule not null default 'asap',
   scheduled_at timestamptz,
   scheduled_label text,
-  amount numeric(12,2) not null,
-  parts_amount numeric(12,2) not null default 0,
-  platform_fee numeric(12,2) not null default 0,
-  artisan_payout numeric(12,2) not null default 0,
+  amount numeric(12,2) not null check (amount > 0),
+  parts_amount numeric(12,2) not null default 0 check (parts_amount >= 0),
+  platform_fee numeric(12,2) not null default 0 check (platform_fee >= 0),
+  artisan_payout numeric(12,2) not null default 0 check (artisan_payout >= 0),
   payment_status public.payment_status not null default 'initialized',
   eta_mins int,
   photos text[] not null default '{}',
@@ -200,12 +223,17 @@ create table if not exists public.jobs (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   completed_at timestamptz,
-  cancelled_at timestamptz
+  cancelled_at timestamptz,
+  constraint jobs_fee_within_amount check (platform_fee <= amount)
 );
 
 create index if not exists jobs_customer_idx on public.jobs (customer_id, created_at desc);
 create index if not exists jobs_artisan_idx on public.jobs (artisan_id, created_at desc);
-create index if not exists jobs_status_idx on public.jobs (status);
+create index if not exists jobs_status_idx on public.jobs (status, created_at desc);
+create index if not exists jobs_payment_status_idx on public.jobs (payment_status);
+
+comment on table public.jobs is
+  'FixAm booking. Clients can only SELECT; every mutation goes through Edge Functions (service role).';
 
 create table if not exists public.job_events (
   id uuid primary key default gen_random_uuid(),
@@ -215,6 +243,8 @@ create table if not exists public.job_events (
   note text,
   created_at timestamptz not null default now()
 );
+
+create index if not exists job_events_job_idx on public.job_events (job_id, created_at);
 
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
@@ -229,6 +259,8 @@ create table if not exists public.reviews (
   created_at timestamptz not null default now()
 );
 
+create index if not exists reviews_artisan_idx on public.reviews (artisan_id, created_at desc);
+
 -- ---------------------------------------------------------------------------
 -- Money
 -- ---------------------------------------------------------------------------
@@ -241,7 +273,7 @@ create table if not exists public.payments (
   tx_ref text unique not null,
   flw_tx_id text,
   flw_ref text,
-  amount numeric(12,2) not null,
+  amount numeric(12,2) not null check (amount > 0),
   currency text not null default 'NGN',
   fee numeric(12,2) not null default 0,
   status public.payment_status not null default 'initialized',
@@ -257,12 +289,17 @@ create index if not exists payments_user_idx on public.payments (user_id, create
 create index if not exists payments_job_idx on public.payments (job_id);
 create index if not exists payments_flw_tx_idx on public.payments (flw_tx_id);
 
+-- A job can only ever have one successful charge, whatever the webhook order.
+create unique index if not exists payments_one_success_per_job
+  on public.payments (job_id)
+  where status = 'successful' and job_id is not null;
+
 create table if not exists public.payouts (
   id uuid primary key default gen_random_uuid(),
   artisan_id uuid not null references public.artisans (id),
   job_id uuid references public.jobs (id),
   payment_id uuid references public.payments (id),
-  amount numeric(12,2) not null,
+  amount numeric(12,2) not null check (amount > 0),
   currency text not null default 'NGN',
   bank_code text,
   account_number text,
@@ -275,6 +312,14 @@ create table if not exists public.payouts (
   updated_at timestamptz not null default now()
 );
 
+create index if not exists payouts_artisan_idx on public.payouts (artisan_id, created_at desc);
+create index if not exists payouts_job_idx on public.payouts (job_id);
+
+-- Double-payout protection: at most one live payout per job.
+create unique index if not exists payouts_one_live_per_job
+  on public.payouts (job_id)
+  where status in ('pending', 'queued', 'successful') and job_id is not null;
+
 create table if not exists public.saved_payment_methods (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -285,6 +330,8 @@ create table if not exists public.saved_payment_methods (
   is_default boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+create index if not exists saved_payment_methods_user_idx on public.saved_payment_methods (user_id);
 
 create table if not exists public.wallets (
   user_id uuid primary key references public.profiles (id) on delete cascade,
@@ -298,12 +345,14 @@ create table if not exists public.wallet_ledger (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
   direction public.ledger_direction not null,
-  amount numeric(12,2) not null,
+  amount numeric(12,2) not null check (amount > 0),
   reason text not null,
   job_id uuid references public.jobs (id),
   payment_id uuid references public.payments (id),
   created_at timestamptz not null default now()
 );
+
+create index if not exists wallet_ledger_user_idx on public.wallet_ledger (user_id, created_at desc);
 
 create table if not exists public.referrals (
   id uuid primary key default gen_random_uuid(),
@@ -311,11 +360,13 @@ create table if not exists public.referrals (
   referee_id uuid unique references public.profiles (id),
   code text not null,
   status text not null default 'pending' check (status in ('pending', 'credited', 'expired')),
-  credit_amount numeric(12,2) not null default 2000,
+  credit_amount numeric(12,2) not null default 2000 check (credit_amount >= 0),
   job_id uuid references public.jobs (id),
   created_at timestamptz not null default now(),
   credited_at timestamptz
 );
+
+create index if not exists referrals_referrer_idx on public.referrals (referrer_id, created_at desc);
 
 create table if not exists public.webhook_events (
   id uuid primary key default gen_random_uuid(),
@@ -332,6 +383,9 @@ create table if not exists public.webhook_events (
 create unique index if not exists webhook_events_dedupe
   on public.webhook_events (provider, external_id)
   where external_id is not null;
+
+comment on table public.webhook_events is
+  'Idempotent inbox for provider webhooks. Service role only, no client policies.';
 
 -- ---------------------------------------------------------------------------
 -- Chat & notifications
@@ -350,7 +404,7 @@ create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
   conversation_id uuid not null references public.conversations (id) on delete cascade,
   sender_id uuid not null references public.profiles (id),
-  body text not null,
+  body text not null check (length(body) between 1 and 4000),
   read_at timestamptz,
   created_at timestamptz not null default now()
 );
@@ -368,17 +422,11 @@ create table if not exists public.notifications (
   created_at timestamptz not null default now()
 );
 
--- ---------------------------------------------------------------------------
--- Helpers
--- ---------------------------------------------------------------------------
-create or replace function public.set_updated_at()
-returns trigger language plpgsql as $$
-begin
-  new.updated_at = now();
-  return new;
-end;
-$$;
+create index if not exists notifications_user_idx on public.notifications (user_id, read, created_at desc);
 
+-- ---------------------------------------------------------------------------
+-- updated_at triggers (reuse the project-wide helper)
+-- ---------------------------------------------------------------------------
 drop trigger if exists trg_profiles_updated on public.profiles;
 create trigger trg_profiles_updated before update on public.profiles
 for each row execute function public.set_updated_at();
@@ -395,68 +443,14 @@ drop trigger if exists trg_payments_updated on public.payments;
 create trigger trg_payments_updated before update on public.payments
 for each row execute function public.set_updated_at();
 
-create or replace function public.generate_referral_code()
-returns text language sql as $$
-  select 'FX' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
-$$;
+drop trigger if exists trg_payouts_updated on public.payouts;
+create trigger trg_payouts_updated before update on public.payouts
+for each row execute function public.set_updated_at();
 
-create or replace function public.generate_job_ref()
-returns text language sql as $$
-  select 'FX-' || (4000 + floor(random() * 5000))::int;
-$$;
+drop trigger if exists trg_wallets_updated on public.wallets;
+create trigger trg_wallets_updated before update on public.wallets
+for each row execute function public.set_updated_at();
 
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  meta_name text;
-  code text;
-begin
-  meta_name := coalesce(
-    new.raw_user_meta_data ->> 'full_name',
-    new.raw_user_meta_data ->> 'name',
-    'FixAm user'
-  );
-  code := public.generate_referral_code();
-  insert into public.profiles (
-    id, full_name, first_name, email, phone, avatar_url, referral_code, role
-  ) values (
-    new.id,
-    meta_name,
-    split_part(meta_name, ' ', 1),
-    new.email,
-    new.phone,
-    new.raw_user_meta_data ->> 'avatar_url',
-    code,
-    coalesce((new.raw_user_meta_data ->> 'role')::public.user_role, 'customer')
-  );
-  insert into public.wallets (user_id) values (new.id) on conflict do nothing;
-  return new;
-end;
-$$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
-
--- Recalc artisan rating after a review
-create or replace function public.refresh_artisan_rating()
-returns trigger language plpgsql as $$
-begin
-  update public.artisans a
-  set
-    rating = coalesce((select round(avg(r.rating)::numeric, 2) from public.reviews r where r.artisan_id = a.id), 0),
-    review_count = (select count(*) from public.reviews r where r.artisan_id = a.id)
-  where a.id = coalesce(new.artisan_id, old.artisan_id);
-  return coalesce(new, old);
-end;
-$$;
-
-drop trigger if exists trg_reviews_rating on public.reviews;
-create trigger trg_reviews_rating
-  after insert or update or delete on public.reviews
-  for each row execute function public.refresh_artisan_rating();
+drop trigger if exists trg_platform_settings_updated on public.platform_settings;
+create trigger trg_platform_settings_updated before update on public.platform_settings
+for each row execute function public.set_updated_at();

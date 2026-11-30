@@ -3,6 +3,19 @@ import type { ExpoConfig } from "expo/config";
 const projectId =
     process.env.EAS_PROJECT_ID || process.env.EXPO_PUBLIC_EAS_PROJECT_ID || "";
 
+/**
+ * expo-updates needs a real project id. Until `eas init` provides one we omit
+ * the config entirely so `eas build` / `expo prebuild` do not fail on a
+ * missing updates URL.
+ */
+const updates: ExpoConfig["updates"] = projectId
+    ? {
+          url: `https://u.expo.dev/${projectId}`,
+          fallbackToCacheTimeout: 0,
+          checkAutomatically: "ON_LOAD",
+      }
+    : undefined;
+
 const config: ExpoConfig = {
     name: "FixAm",
     slug: "fixam",
@@ -17,16 +30,7 @@ const config: ExpoConfig = {
     runtimeVersion: {
         policy: "appVersion",
     },
-    updates: projectId
-        ? {
-              url: `https://u.expo.dev/${projectId}`,
-              fallbackToCacheTimeout: 0,
-              checkAutomatically: "ON_LOAD",
-          }
-        : {
-              fallbackToCacheTimeout: 0,
-              checkAutomatically: "ON_LOAD",
-          },
+    ...(updates ? { updates } : {}),
     ios: {
         bundleIdentifier: "ng.fixam.app",
         buildNumber: "1",
@@ -197,7 +201,7 @@ const config: ExpoConfig = {
         ],
         "expo-font",
         "expo-web-browser",
-        "expo-updates",
+        ...(projectId ? ["expo-updates"] : []),
     ],
     extra: {
         eas: projectId ? { projectId } : {},

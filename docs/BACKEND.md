@@ -30,6 +30,10 @@ Platform fee default: **10%** (`platform_settings.platform_fee_bps = 1000`).
 
 ## One-time setup
 
+> **Already provisioned.** FixAm lives in the shared Glimms Supabase project
+> (`voixaupwvfvsjrlzanpe`) with all migrations applied. See
+> [SUPABASE_LAUNCH.md](SUPABASE_LAUNCH.md). Steps below are for a fresh project.
+
 1. Create a project at [database.new](https://database.new).
 2. Install the CLI: `npm i -g supabase`
 3. `supabase login` then `supabase link --project-ref <ref>`

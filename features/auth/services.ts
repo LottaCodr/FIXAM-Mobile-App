@@ -57,8 +57,16 @@ export async function fetchMyProfile(): Promise<User | null> {
         .eq("id", session.user.id)
         .maybeSingle();
     if (error) throw error;
-    if (!data) return null;
-    return userFromProfile(data as ProfileRow, session.user);
+    if (data) return userFromProfile(data as ProfileRow, session.user);
+
+    // Backfill: users created before the FixAm trigger existed (e.g. social
+    // signups or accounts made in the shared Glimms app) get a profile here.
+    const { data: created, error: ensureError } = await supabase
+        .rpc("fixam_ensure_profile")
+        .maybeSingle();
+    if (ensureError) throw ensureError;
+    if (!created) return null;
+    return userFromProfile(created as ProfileRow, session.user);
 }
 
 export async function updateMyProfile(patch: Partial<{
