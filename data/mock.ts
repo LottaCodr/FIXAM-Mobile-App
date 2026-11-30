@@ -626,7 +626,7 @@ export type AppNotification = {
     body: string;
     createdAt: string;
     read: boolean;
-    type: "job" | "promo" | "message" | "system";
+    type: "job" | "promo" | "message" | "payment" | "system";
     href?: string;
 };
 

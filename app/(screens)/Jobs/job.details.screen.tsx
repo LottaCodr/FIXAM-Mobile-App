@@ -6,7 +6,7 @@ import { PaymentCard } from "@/features/jobs/components/payment.card";
 import { Section } from "@/features/jobs/components/section";
 import StatusPills from "@/features/jobs/components/status.pills";
 import { StickyActions } from "@/features/jobs/components/sticky.actions";
-import { getArtisan } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
 import { useJobStore } from "@/store/job.store";
 import { useMessageStore } from "@/store/message.store";
 import { useTheme } from "@/theme/useTheme";
@@ -20,7 +20,7 @@ export default function JobDetailsScreen() {
     const { id } = useLocalSearchParams<{ id?: string }>();
     const jobId = Array.isArray(id) ? id[0] : id;
     const job = useJobStore((s) => s.jobs.find((j) => j.id === jobId));
-    const artisan = job ? getArtisan(job.artisanId) : undefined;
+    const artisan = useArtisan(job?.artisanId);
     const ensureConversation = useMessageStore((s) => s.ensureConversation);
 
     if (!job || !artisan) {
@@ -131,8 +131,9 @@ export default function JobDetailsScreen() {
                 onPrimary={() => router.push(`/job/${job.id}`)}
                 secondaryLabel="Message artisan"
                 onSecondary={() => {
-                    const conversationId = ensureConversation(artisan.id);
-                    router.push(`/chat/${conversationId}`);
+                    void ensureConversation(artisan.id)
+                        .then((conversationId) => router.push(`/chat/${conversationId}`))
+                        .catch(() => console.warn("Could not open conversation"));
                 }}
                 hint={job.scheduledLabel}
             />

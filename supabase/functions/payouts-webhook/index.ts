@@ -1,7 +1,11 @@
 import { json, preflight } from "../_shared/cors.ts";
-import { verifyWebhookSignature } from "../_shared/flutterwave.ts";
+import { verifyWebhookSignature } from "../_shared/paystack.ts";
 import { serviceClient } from "../_shared/supabase.ts";
 
+/**
+ * Paystack transfer events: transfer.success | transfer.failed |
+ * transfer.reversed. Public endpoint (verify_jwt = false).
+ */
 Deno.serve(async (req) => {
   const done = preflight(req);
   if (done) return done;
@@ -12,30 +16,43 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid signature" }, 401);
   }
 
-  const payload = JSON.parse(raw) as Record<string, unknown>;
-  const eventType = String(payload.event ?? payload.type ?? "");
+  let payload: Record<string, unknown>;
+  try {
+    payload = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
+  }
+
+  const eventType = String(payload.event ?? "");
   const data = (payload.data ?? {}) as Record<string, unknown>;
   const reference = String(data.reference ?? "");
-  const statusRaw = String(data.status ?? "").toLowerCase();
-
   const admin = serviceClient();
+
   await admin.from("webhook_events").insert({
-    provider: "flutterwave",
+    provider: "paystack",
     event_type: eventType,
-    external_id: String(data.id ?? reference),
+    external_id: String(data.id ?? data.transfer_code ?? reference),
     signature_ok: true,
     payload,
     processed: true,
   });
 
-  if (reference && (eventType.includes("transfer") || data.status)) {
+  if (eventType.startsWith("transfer.") && reference) {
     const status =
-      statusRaw === "successful" || statusRaw === "success"
+      eventType === "transfer.success"
         ? "successful"
-        : statusRaw === "failed"
+        : eventType === "transfer.failed" || eventType === "transfer.reversed"
           ? "failed"
           : "queued";
-    await admin.from("payouts").update({ status, raw: data }).eq("reference", reference);
+
+    await admin
+      .from("payouts")
+      .update({
+        status,
+        provider_transfer_code: data.transfer_code ? String(data.transfer_code) : null,
+        raw: data,
+      })
+      .eq("reference", reference);
   }
 
   return json({ ok: true });

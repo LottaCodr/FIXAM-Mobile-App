@@ -26,7 +26,7 @@ const config: ExpoConfig = {
     userInterfaceStyle: "automatic",
     primaryColor: "#1F7A5B",
     description:
-        "Book verified plumbers, electricians, AC techs and more in Lagos. Pay securely with Flutterwave and track the job in real time.",
+        "Book verified plumbers, electricians, AC techs and more in Lagos. Pay securely with Paystack and track the job in real time.",
     runtimeVersion: {
         policy: "appVersion",
     },

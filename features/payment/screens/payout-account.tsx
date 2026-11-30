@@ -79,10 +79,10 @@ export default function PayoutAccountScreen() {
 
     return (
         <Screen padded={false}>
-            <AppHeader title="Payout account" subtitle="Flutterwave name enquiry" />
+            <AppHeader title="Payout account" subtitle="Paystack name enquiry" />
             <ScrollView contentContainerStyle={{ padding: theme.spacing[4] }}>
                 <Text style={{ ...theme.typography.body, color: theme.colors.textSecondary, marginBottom: 16 }}>
-                    Artisans get paid here after a completed, paid job. We resolve the NUBAN with Flutterwave
+                    Artisans get paid here after a completed, paid job. We resolve the NUBAN with Paystack
                     before saving.
                 </Text>
                 <Input

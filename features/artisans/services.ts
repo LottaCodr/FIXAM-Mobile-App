@@ -52,3 +52,35 @@ export async function fetchArtisan(id: string) {
     if (error) throw error;
     return data ? mapRow(data as Record<string, unknown>) : null;
 }
+
+/* -------------------------------------------------------------------------
+ * Saved artisans (DB-backed when Supabase is configured)
+ * ---------------------------------------------------------------------- */
+export async function listSavedArtisanIds(): Promise<string[]> {
+    if (!isBackendConfigured()) return [];
+    const supabase = getSupabase()!;
+    const { data, error } = await supabase.from("saved_artisans").select("artisan_id");
+    if (error) throw error;
+    return (data ?? []).map((row) => String(row.artisan_id));
+}
+
+export async function saveArtisan(artisanId: string) {
+    if (!isBackendConfigured()) return;
+    const supabase = getSupabase()!;
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) return;
+    const { error } = await supabase
+        .from("saved_artisans")
+        .upsert(
+            { user_id: auth.user.id, artisan_id: artisanId },
+            { onConflict: "user_id,artisan_id" },
+        );
+    if (error) throw error;
+}
+
+export async function unsaveArtisan(artisanId: string) {
+    if (!isBackendConfigured()) return;
+    const supabase = getSupabase()!;
+    const { error } = await supabase.from("saved_artisans").delete().eq("artisan_id", artisanId);
+    if (error) throw error;
+}

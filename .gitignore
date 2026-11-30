@@ -49,3 +49,6 @@ google-play-service-account.json
 AuthKey_*.p8
 credentials.json
 *.keystore
+
+# Edge Function deploy bundles produced by scripts/bundle-functions.mjs
+supabase/.deploy/

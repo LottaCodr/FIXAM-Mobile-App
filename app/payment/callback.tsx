@@ -10,8 +10,8 @@ export default function PaymentCallback() {
     const { colors, typography } = useTheme();
     const router = useRouter();
     const params = useLocalSearchParams<{
-        transaction_id?: string;
-        tx_ref?: string;
+        reference?: string;
+        trxref?: string;
         status?: string;
         job?: string;
     }>();
@@ -22,14 +22,17 @@ export default function PaymentCallback() {
         let cancelled = false;
         (async () => {
             try {
-                if (params.transaction_id || params.tx_ref) {
+                if (params.reference || params.trxref) {
                     const res = await verifyCheckout({
-                        transactionId: params.transaction_id,
-                        txRef: params.tx_ref,
+                        reference: params.reference ?? params.trxref,
                     });
                     if (res.ok) {
                         const jobs = useJobStore.getState().jobs;
-                        const match = jobs.find((j) => params.tx_ref?.includes(j.id) || params.job === j.id);
+                        const match = jobs.find(
+                            (j) =>
+                                Boolean(params.reference?.includes(j.id)) ||
+                                params.job === j.id,
+                        );
                         if (match) markPaid(match.id);
                         showToast("Payment confirmed", "success");
                     } else {
@@ -45,7 +48,7 @@ export default function PaymentCallback() {
         return () => {
             cancelled = true;
         };
-    }, [markPaid, params.job, params.transaction_id, params.tx_ref, router, showToast]);
+    }, [markPaid, params.job, params.reference, params.trxref, router, showToast]);
 
     return (
         <View
@@ -58,7 +61,7 @@ export default function PaymentCallback() {
         >
             <ActivityIndicator color={colors.primary} />
             <Text style={{ ...typography.caption, marginTop: 12, color: colors.textSecondary }}>
-                Confirming Flutterwave payment…
+                Confirming Paystack payment…
             </Text>
         </View>
     );

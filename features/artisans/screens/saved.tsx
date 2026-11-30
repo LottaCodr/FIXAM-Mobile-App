@@ -1,16 +1,21 @@
 import { EmptyState } from "@/components/feedback/empty.state";
 import { AppHeader } from "@/components/layout/header";
 import { Screen } from "@/components/layout/Screen";
-import { ARTISANS } from "@/data/mock";
 import { ArtisanCard } from "@/features/artisans/components/ArtisanCard";
+import { useArtisanLookup } from "@/lib/use-artisan";
 import { useArtisanStore } from "@/store/artisan.store";
 import { useTheme } from "@/theme/useTheme";
 import { useRouter } from "expo-router";
+import { useMemo } from "react";
 import { ScrollView } from "react-native";
 
 export default function SavedArtisansScreen() {
     const savedIds = useArtisanStore((s) => s.savedIds);
-    const artisans = ARTISANS.filter((a) => savedIds.includes(a.id));
+    const lookupArtisan = useArtisanLookup();
+    const artisans = useMemo(
+        () => savedIds.map((id) => lookupArtisan(id)).filter((a) => a !== undefined),
+        [savedIds, lookupArtisan],
+    );
     const theme = useTheme();
     const router = useRouter();
 

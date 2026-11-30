@@ -1,11 +1,15 @@
 import { json, preflight } from "../_shared/cors.ts";
-import { paymentSuccessful, verifyById, verifyByRef } from "../_shared/flutterwave.ts";
 import { fail, readJson } from "../_shared/http.ts";
+import { settlePayment, type PaymentRow } from "../_shared/payment-sync.ts";
+import { verifyTransaction } from "../_shared/paystack.ts";
 import { requireUser } from "../_shared/supabase.ts";
 
 type Body = {
-  transactionId?: string | number;
+  /** Paystack reference (what we call txRef). */
+  reference?: string;
   txRef?: string;
+  /** Accepted for older clients: we treat it as a reference. */
+  transactionId?: string;
 };
 
 Deno.serve(async (req) => {
@@ -16,69 +20,32 @@ Deno.serve(async (req) => {
   try {
     const { user, admin } = await requireUser(req);
     const body = await readJson<Body>(req);
-    if (!body.transactionId && !body.txRef) {
-      return json({ error: "transactionId or txRef is required" }, 422);
-    }
+    const reference = body.reference || body.txRef || body.transactionId;
+    if (!reference) return json({ error: "reference is required" }, 422);
 
-    const verified = body.transactionId
-      ? await verifyById(body.transactionId)
-      : await verifyByRef(body.txRef!);
-
-    const flw = verified.data;
-    if (!flw) return json({ ok: false, error: "Empty Flutterwave response" }, 502);
+    const verified = await verifyTransaction(reference);
+    const tx = verified.data;
+    if (!tx) return json({ ok: false, error: "Empty Paystack response" }, 502);
 
     const { data: payment } = await admin
       .from("payments")
-      .select("*")
-      .eq("tx_ref", flw.tx_ref)
+      .select("id, job_id, user_id, amount, currency, tx_ref")
+      .eq("tx_ref", tx.reference)
       .maybeSingle();
-
-    if (!payment) return json({ error: "Unknown tx_ref" }, 404);
+    if (!payment) return json({ error: "Unknown reference" }, 404);
     if (payment.user_id !== user.id) return json({ error: "Forbidden" }, 403);
 
-    const amountOk = Number(flw.amount) >= Number(payment.amount);
-    const currencyOk = (flw.currency || "NGN") === (payment.currency || "NGN");
-    const ok = paymentSuccessful(flw) && amountOk && currencyOk;
-
-    const status = ok ? "successful" : flw.status === "cancelled" ? "cancelled" : "failed";
-
-    await admin
-      .from("payments")
-      .update({
-        status,
-        flw_tx_id: String(flw.id),
-        flw_ref: flw.flw_ref,
-        fee: flw.app_fee ?? 0,
-        payment_method: flw.payment_type,
-        raw: flw,
-        verified_at: new Date().toISOString(),
-      })
-      .eq("id", payment.id);
-
-    if (payment.job_id) {
-      await admin
-        .from("jobs")
-        .update({ payment_status: status })
-        .eq("id", payment.job_id);
-    }
-
-    if (ok) {
-      await admin.from("notifications").insert({
-        user_id: user.id,
-        title: "Payment received",
-        body: `₦${Number(payment.amount).toLocaleString("en-NG")} for your job is confirmed.`,
-        type: "payment",
-        href: payment.job_id ? `/job/${payment.job_id}` : "/settings",
-      });
-    }
+    const { status } = await settlePayment(admin, payment as PaymentRow, tx);
 
     return json({
-      ok,
+      ok: status === "successful",
       status,
-      txRef: flw.tx_ref,
-      amount: flw.amount,
-      currency: flw.currency,
-      paymentMethod: flw.payment_type,
+      txRef: tx.reference,
+      reference: tx.reference,
+      amount: tx.amount / 100,
+      currency: tx.currency,
+      paymentMethod: tx.channel ?? null,
+      provider: "paystack",
     });
   } catch (error) {
     return fail(error);

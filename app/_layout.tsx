@@ -1,4 +1,5 @@
 import { ToastHost } from "@/components/feedback/toast";
+import { DataSync } from "@/components/system/DataSync";
 import { PhoneShell } from "@/components/layout/PhoneShell";
 import { hydrateSupabaseSession, useAuthStore } from "@/store/auth.store";
 import { ThemeProvider } from "@/theme/ThemeProvider";
@@ -39,6 +40,7 @@ export default function RootLayout() {
             <SafeAreaProvider>
                 <ThemeProvider>
                     <PhoneShell>
+                        <DataSync />
                         <StatusBar style="dark" />
                         <Stack
                             screenOptions={{

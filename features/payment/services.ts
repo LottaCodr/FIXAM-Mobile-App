@@ -29,14 +29,24 @@ export async function initializeCheckout(jobId: string): Promise<CheckoutSession
     return invokeFunction<CheckoutSession>("payments-initialize", { jobId });
 }
 
-export async function verifyCheckout(input: { transactionId?: string; txRef?: string }) {
+/**
+ * Confirm a Paystack charge server-side. Pass the `reference` Paystack appended
+ * to our callback URL (falls back to the reference we created at checkout).
+ */
+export async function verifyCheckout(input: {
+    reference?: string;
+    txRef?: string;
+    transactionId?: string;
+}) {
     return invokeFunction<{
         ok: boolean;
         status: string;
         txRef: string;
+        reference?: string;
         amount: number;
         currency: string;
         paymentMethod?: string;
+        provider?: "paystack";
     }>("payments-verify", input);
 }
 

@@ -43,7 +43,7 @@ export default function ProfileScreen() {
             title: "Payments & rewards",
             items: [
                 { icon: "card-outline", label: "Payment methods", href: "/settings" },
-                { icon: "wallet-outline", label: "Payout account", subtitle: "Flutterwave NUBAN", href: "/payout-account" },
+                { icon: "wallet-outline", label: "Payout account", subtitle: "Paystack NUBAN", href: "/payout-account" },
                 { icon: "gift-outline", label: "Referrals", subtitle: "Earn ₦2,000", href: "/refer" },
             ],
         },

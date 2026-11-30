@@ -2,7 +2,7 @@ import { AppHeader } from "@/components/layout/header";
 import { Screen } from "@/components/layout/Screen";
 import { AppButton } from "@/components/ui/buttons";
 import { Avatar } from "@/components/ui/avatar";
-import { getArtisan } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
 import { useJobStore } from "@/store/job.store";
 import { useUIStore } from "@/store/ui.store";
 import { useTheme } from "@/theme/useTheme";
@@ -19,7 +19,7 @@ export default function ReviewScreen() {
     const id = Array.isArray(jobId) ? jobId[0] : jobId;
     const job = useJobStore((s) => s.jobs.find((j) => j.id === id));
     const submitReview = useJobStore((s) => s.submitReview);
-    const artisan = job ? getArtisan(job.artisanId) : undefined;
+    const artisan = useArtisan(job?.artisanId);
     const theme = useTheme();
     const router = useRouter();
     const showToast = useUIStore((s) => s.showToast);

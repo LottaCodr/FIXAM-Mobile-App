@@ -1,4 +1,4 @@
-# FixAm backend (Supabase + Flutterwave)
+# FixAm backend (Supabase + Paystack)
 
 ## Architecture
 
@@ -6,14 +6,13 @@
 Expo app
   └─ supabase-js (Auth, PostgREST, Realtime, Storage)
        └─ Edge Functions (Deno)
-            └─ Flutterwave v3  https://api.flutterwave.com/v3
-                 • POST /payments          initialize checkout
-                 • GET  /transactions/:id/verify
-                 • GET  /transactions/verify_by_reference
-                 • GET  /banks/NG
-                 • POST /accounts/resolve
-                 • POST /transfers
-                 • POST /transactions/:id/refund
+            └─ Paystack  https://api.paystack.co
+                 • POST /transaction/initialize     kobo, hosted checkout
+                 • GET  /transaction/verify/:ref    amount + currency check
+                 • GET  /bank?country=nigeria
+                 • GET  /bank/resolve               name enquiry
+                 • POST /transferrecipient → POST /transfer   payouts
+                 • POST /refund
 ```
 
 The **secret key never leaves the Edge Function**. The phone only receives a hosted checkout URL.
@@ -21,7 +20,7 @@ The **secret key never leaves the Edge Function**. The phone only receives a hos
 Money flow (escrow):
 
 1. Customer creates a job (`jobs-create`).
-2. Customer pays (`payments-initialize` → Flutterwave Standard).
+2. Customer pays (`payments-initialize` → Paystack Standard).
 3. Redirect + webhook → `payments-verify` / `payments-webhook` mark `payments.status = successful`.
 4. Job is completed.
 5. `payouts-create` sends `artisan_payout` (amount − platform fee) to the artisan NUBAN.
@@ -42,9 +41,9 @@ Platform fee default: **10%** (`platform_settings.platform_fee_bps = 1000`).
 
 ```bash
 supabase secrets set \
-  FLW_SECRET_KEY=FLWSECK_TEST-... \
-  FLW_SECRET_HASH=your-long-random-hash \
-  FLW_ENV=test
+  PAYSTACK_SECRET_KEY=sk_test_... \
+  PAYMENT_CALLBACK_URL=fixam://payment/callback \
+  PAYSTACK_MODE=test
 ```
 
 6. Deploy functions:
@@ -53,10 +52,12 @@ supabase secrets set \
 supabase functions deploy
 ```
 
-7. Flutterwave Dashboard → Settings → Webhooks  
-   URL: `https://<ref>.supabase.co/functions/v1/payments-webhook`  
-   Also add `.../payouts-webhook` if you use a second URL, or point both events at `payments-webhook` and handle `transfer.*` there.  
-   Secret hash = `FLW_SECRET_HASH`. Enable retries + JSON.
+7. Paystack Dashboard → Settings → API Keys & Webhooks  
+   URLs: `https://<ref>.supabase.co/functions/v1/payments-webhook` and
+   `https://<ref>.supabase.co/functions/v1/payouts-webhook`.  
+   Paystack has no separate webhook secret: `x-paystack-signature` is an
+   HMAC-SHA512 of the raw body keyed with `PAYSTACK_SECRET_KEY`. Keep JSON
+   event bodies enabled.
 
 8. Auth → Providers: enable **Phone**, **Google**, **Apple**, **Facebook**.  
    Redirect allow-list:

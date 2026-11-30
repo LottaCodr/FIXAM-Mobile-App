@@ -1,16 +1,13 @@
 import { json, preflight } from "../_shared/cors.ts";
-import {
-  paymentSuccessful,
-  verifyById,
-  verifyByRef,
-  verifyWebhookSignature,
-} from "../_shared/flutterwave.ts";
+import { settlePayment, type PaymentRow } from "../_shared/payment-sync.ts";
+import { verifyTransaction, verifyWebhookSignature } from "../_shared/paystack.ts";
 import { serviceClient } from "../_shared/supabase.ts";
 
 /**
- * Public endpoint. Set this URL in Flutterwave Dashboard → Settings → Webhooks:
+ * Public endpoint (verify_jwt = false). Point Paystack at:
  *   https://<project>.supabase.co/functions/v1/payments-webhook
- * Secret hash must match FLW_SECRET_HASH.
+ * Paystack signs the raw body with HMAC-SHA512 using the secret key; we also
+ * re-verify every charge with GET /transaction/verify before trusting it.
  */
 Deno.serve(async (req) => {
   const done = preflight(req);
@@ -18,34 +15,35 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const raw = await req.text();
-  const signatureOk = await verifyWebhookSignature(req, raw);
-  if (!signatureOk) return json({ error: "Invalid signature" }, 401);
+  if (!(await verifyWebhookSignature(req, raw))) {
+    return json({ error: "Invalid signature" }, 401);
+  }
 
   let payload: Record<string, unknown>;
   try {
-    payload = JSON.parse(raw);
+    payload = JSON.parse(raw) as Record<string, unknown>;
   } catch {
     return json({ error: "Invalid JSON" }, 400);
   }
 
   const admin = serviceClient();
-  const eventType = String(payload.event ?? payload.type ?? "unknown");
+  const eventType = String(payload.event ?? "unknown");
   const data = (payload.data ?? {}) as Record<string, unknown>;
-  const externalId = String(data.id ?? payload.id ?? crypto.randomUUID());
+  const reference = String(data.reference ?? "");
+  const externalId = data.id != null ? String(data.id) : reference || crypto.randomUUID();
 
   const { data: existing } = await admin
     .from("webhook_events")
     .select("id, processed")
-    .eq("provider", "flutterwave")
+    .eq("provider", "paystack")
     .eq("external_id", externalId)
     .maybeSingle();
-
   if (existing?.processed) return json({ ok: true, duplicate: true });
 
   const { data: row } = await admin
     .from("webhook_events")
     .insert({
-      provider: "flutterwave",
+      provider: "paystack",
       event_type: eventType,
       external_id: externalId,
       signature_ok: true,
@@ -56,47 +54,18 @@ Deno.serve(async (req) => {
     .single();
 
   try {
-    if (
-      eventType === "charge.completed" ||
-      eventType === "charge.success" ||
-      data.status
-    ) {
-      const txRef = String(data.tx_ref ?? data.reference ?? "");
-      const txId = data.id != null ? String(data.id) : "";
-      const verified = txId
-        ? await verifyById(txId)
-        : txRef
-          ? await verifyByRef(txRef)
-          : null;
-
-      if (verified?.data) {
-        const flw = verified.data;
-        const ok = paymentSuccessful(flw);
+    if (eventType === "charge.success" || eventType === "charge.failed") {
+      // Always re-verify server-side; the webhook body is a hint, not proof.
+      const verified = reference ? await verifyTransaction(reference) : null;
+      const tx = verified?.data;
+      if (tx) {
         const { data: payment } = await admin
           .from("payments")
-          .select("id, job_id, user_id, amount, currency")
-          .eq("tx_ref", flw.tx_ref)
+          .select("id, job_id, user_id, amount, currency, tx_ref")
+          .eq("tx_ref", tx.reference)
           .maybeSingle();
-
         if (payment) {
-          const amountOk = Number(flw.amount) >= Number(payment.amount);
-          const currencyOk = (flw.currency || "NGN") === (payment.currency || "NGN");
-          const status = ok && amountOk && currencyOk ? "successful" : "failed";
-          await admin
-            .from("payments")
-            .update({
-              status,
-              flw_tx_id: String(flw.id),
-              flw_ref: flw.flw_ref,
-              fee: flw.app_fee ?? 0,
-              payment_method: flw.payment_type,
-              raw: flw,
-              verified_at: new Date().toISOString(),
-            })
-            .eq("id", payment.id);
-          if (payment.job_id) {
-            await admin.from("jobs").update({ payment_status: status }).eq("id", payment.job_id);
-          }
+          await settlePayment(admin, payment as PaymentRow, tx);
         }
       }
     }
@@ -112,7 +81,7 @@ Deno.serve(async (req) => {
         .update({ error: (error as Error).message })
         .eq("id", row.id);
     }
-    // Still 200 so Flutterwave does not retry forever on app bugs after we stored the event.
+    // 200 so Paystack does not retry an event we already stored.
     return json({ ok: false, stored: true });
   }
 });

@@ -50,7 +50,13 @@ Deno.serve(async (req) => {
       patch.cancel_reason = body.cancelReason ?? null;
     }
 
-    await admin.from("jobs").update(patch).eq("id", job.id);
+    const { data: updated, error: updateErr } = await admin
+      .from("jobs")
+      .update(patch)
+      .eq("id", job.id)
+      .select("*")
+      .single();
+    if (updateErr) throw updateErr;
     await admin.from("job_events").insert({
       job_id: job.id,
       status: next,
@@ -58,7 +64,7 @@ Deno.serve(async (req) => {
       note: body.note ?? null,
     });
 
-    return json({ ok: true, status: next });
+    return json({ ok: true, status: next, job: updated });
   } catch (error) {
     return fail(error);
   }

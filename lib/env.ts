@@ -10,7 +10,7 @@ function extra(key: string): string {
 export const env = {
     supabaseUrl: extra("EXPO_PUBLIC_SUPABASE_URL"),
     supabaseAnonKey: extra("EXPO_PUBLIC_SUPABASE_ANON_KEY"),
-    flwPublicKey: extra("EXPO_PUBLIC_FLW_PUBLIC_KEY"),
+    paystackPublicKey: extra("EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY"),
     paymentRedirect: extra("EXPO_PUBLIC_PAYMENT_REDIRECT") || "fixam://payment/callback",
 };
 

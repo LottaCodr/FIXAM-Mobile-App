@@ -26,10 +26,15 @@ export type PaymentStatus =
 
 export type CheckoutSession = {
     paymentId: string;
+    /** Our reference, sent to Paystack as `reference`. */
     txRef: string;
+    /** Paystack's reference for the transaction. */
+    reference: string;
     checkoutUrl: string;
+    accessCode?: string;
     amount: number;
     currency: string;
+    provider?: "paystack";
 };
 
 export type Bank = {

@@ -1,6 +1,6 @@
 import { AppButton } from "@/components/ui/buttons";
 import { Avatar } from "@/components/ui/avatar";
-import { getArtisan } from "@/data/mock";
+import { useArtisan } from "@/lib/use-artisan";
 import { useArtisanStore } from "@/store/artisan.store";
 import { useMessageStore } from "@/store/message.store";
 import { useUIStore } from "@/store/ui.store";
@@ -24,7 +24,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function ArtisanProfileScreen() {
     const { id } = useLocalSearchParams<{ id?: string }>();
     const artisanId = Array.isArray(id) ? id[0] : id;
-    const artisan = getArtisan(artisanId ?? "");
+    const artisan = useArtisan(artisanId);
     const theme = useTheme();
     const router = useRouter();
     const insets = useSafeAreaInsets();
@@ -211,8 +211,9 @@ export default function ArtisanProfileScreen() {
                                 icon="chatbubble-outline"
                                 label="Chat"
                                 onPress={() => {
-                                    const cid = ensureConversation(artisan.id);
-                                    router.push(`/chat/${cid}`);
+                                    void ensureConversation(artisan.id)
+                                        .then((cid) => router.push(`/chat/${cid}`))
+                                        .catch(() => showToast("Could not open chat. Try again.", "error"));
                                 }}
                             />
                         </View>
