@@ -114,7 +114,7 @@ insert into public.artisans (
     'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'cleaning', 'Blessing Okoro', 'Deep Clean Specialist',
     'Move-in, post-renovation and weekly retainers.',
     6, 18000, 75000, 4.90, 0, 455, 2.1,
-    null,
+    'avatar:blessing-okoro',
     'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=1200&q=80',
     'Lekki Phase 1, Lagos', 9, true, true, 'verified'
   ),
@@ -122,7 +122,7 @@ insert into public.artisans (
     'cccccccc-cccc-cccc-cccc-cccccccccccc', 'ac-repair', 'Amaka Chukwu', 'HVAC Technician',
     'Affordable AC servicing and installation for studio apartments.',
     3, 11000, 40000, 4.60, 0, 86, 7.4,
-    null,
+    'avatar:amaka-chukwu',
     'https://images.unsplash.com/photo-1631545806609-35cdad729548?w=1200&q=80',
     'Ojodu, Lagos', 35, false, false, 'unsubmitted'
   )
@@ -132,7 +132,7 @@ insert into public.reviews (artisan_id, customer_name, customer_avatar, rating, 
 select v.artisan_id::uuid, v.customer_name, v.customer_avatar, v.rating, v.comment, v.created_at::timestamptz
 from (values
   ('11111111-1111-1111-1111-111111111111', 'Emeka Obi',    'avatar:emeka-obi',   5, 'Fixed a major kitchen leak in under an hour.',          '2026-08-16T09:00:00Z'),
-  ('11111111-1111-1111-1111-111111111111', 'Amina Yusuf',  null, 5, 'On time, fair price, and the tap hasn''t dripped since.', '2026-08-10T14:20:00Z'),
+  ('11111111-1111-1111-1111-111111111111', 'Amina Yusuf',  'avatar:amina-yusuf', 5, 'On time, fair price, and the tap hasn''t dripped since.', '2026-08-10T14:20:00Z'),
   ('22222222-2222-2222-2222-222222222222', 'Tunde Adebayo','avatar:tunde-adebayo',   5, 'Rewired my living room and installed new pendants.',     '2026-08-12T11:00:00Z'),
   ('55555555-5555-5555-5555-555555555555', 'Funke Adeyemi','avatar:funke-adeyemi', 5, 'My sitting room AC is ice cold again.',                 '2026-08-14T13:10:00Z')
 ) as v(artisan_id, customer_name, customer_avatar, rating, comment, created_at)

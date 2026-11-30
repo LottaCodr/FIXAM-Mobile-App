@@ -243,10 +243,9 @@ Run against the live project on 2026-11-30:
    screen missing props). They do not block Metro/EAS builds but should be cleaned up.
 7. Admin console, disputes, push notifications, PostGIS "near me" ranking are still
    product work — the schema supports the first two via `job_events`/`webhook_events`.
-8. **Demo portraits are bundled, not uploaded.** `assets/avatars/*.jpg` (≈12 KB each)
-   ship with the app and demo rows reference them with `avatar:chinedu-okonkwo`-style
-   keys, resolved by `data/avatars.ts`. Real users store a normal `https://` URL in
-   `avatar_url`. Two demo artisans (Blessing Okoro, Amaka Chukwu) and the five
-   review-only names currently fall back to branded initials because the image
-   generator capped at 10 per run — add `blessing-okoro.jpg`, `amaka-chukwu.jpg`, etc.
-   to `assets/avatars/` and to the `AVATARS` map to finish the set.
+8. **Demo portraits are bundled, not uploaded.** All 17 demo people (12 artisans, 4
+   review authors and the demo customer) have a headshot in `assets/avatars/*.jpg`
+   (≈12 KB each, 320×320). Demo rows reference them with `avatar:chinedu-okonkwo`-style
+   keys resolved by `data/avatars.ts`; real users store a normal `https://` URL in
+   `avatar_url`. Unknown keys fall back to branded initials, so a missing portrait can
+   never break a screen.

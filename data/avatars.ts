@@ -19,6 +19,13 @@ export const AVATARS: Record<string, ImageSourcePropType> = {
     "avatar:segun-adewale": require("../assets/avatars/segun-adewale.jpg"),
     "avatar:fatima-yusuf": require("../assets/avatars/fatima-yusuf.jpg"),
     "avatar:ifeanyi-nwosu": require("../assets/avatars/ifeanyi-nwosu.jpg"),
+    "avatar:blessing-okoro": require("../assets/avatars/blessing-okoro.jpg"),
+    "avatar:amaka-chukwu": require("../assets/avatars/amaka-chukwu.jpg"),
+    "avatar:lotanna-okeke": require("../assets/avatars/lotanna-okeke.jpg"),
+    "avatar:amina-yusuf": require("../assets/avatars/amina-yusuf.jpg"),
+    "avatar:chioma-ade": require("../assets/avatars/chioma-ade.jpg"),
+    "avatar:kemi-balogun": require("../assets/avatars/kemi-balogun.jpg"),
+    "avatar:david-banjo": require("../assets/avatars/david-banjo.jpg"),
 };
 
 export function resolveAvatarSource(uri?: string | null): ImageSourcePropType | undefined {

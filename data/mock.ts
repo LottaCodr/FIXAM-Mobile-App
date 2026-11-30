@@ -9,7 +9,7 @@ export const DEMO_USER: User = {
     firstName: "Lotanna",
     phone: "0803 441 2290",
     email: "lotanna@fixam.ng",
-    avatar: "",
+    avatar: "avatar:lotanna-okeke",
     location: "Lekki Phase 1",
     address: "14 Admiralty Way, Lekki Phase 1, Lagos",
     referralCode: "LOTANNA20",
@@ -59,7 +59,7 @@ export const ARTISANS: Artisan[] = [
             },
             {
                 name: "Amina Yusuf",
-                avatar: "",
+                avatar: "avatar:amina-yusuf",
                 rating: 5,
                 comment: "On time, fair price, and the tap hasn't dripped since. Highly recommend.",
                 createdAt: "2026-08-10T14:20:00.000Z",
@@ -222,7 +222,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Blessing Okoro",
-                avatar: "",
+                avatar: "avatar:blessing-okoro",
                 rating: 5,
                 comment: "Our bedroom looks brand new. She protected the furniture perfectly.",
                 createdAt: "2026-08-01T09:40:00.000Z",
@@ -255,7 +255,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Amaka Chukwu",
-                avatar: "",
+                avatar: "avatar:amaka-chukwu",
                 rating: 4,
                 comment: "Thorough clean after our party. Kitchen was spotless.",
                 createdAt: "2026-08-08T17:00:00.000Z",
@@ -287,7 +287,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Lotanna Okeke",
-                avatar: "",
+                avatar: "avatar:lotanna-okeke",
                 rating: 5,
                 comment: "Changed my AVR and serviced the set. Starts first pull now.",
                 createdAt: "2026-07-20T12:00:00.000Z",
@@ -353,7 +353,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Chioma Ade",
-                avatar: "",
+                avatar: "avatar:chioma-ade",
                 rating: 5,
                 comment: "Front lawn looks like a hotel garden. Will retain him monthly.",
                 createdAt: "2026-08-05T08:20:00.000Z",
@@ -370,7 +370,7 @@ export const ARTISANS: Artisan[] = [
         distance: 2.1,
         price: 18000,
         priceMax: 75000,
-        avatar: "",
+        avatar: "avatar:blessing-okoro",
         cover: "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=1200&q=80",
         verified: true,
         yearsExp: 6,
@@ -385,7 +385,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "Kemi Balogun",
-                avatar: "",
+                avatar: "avatar:kemi-balogun",
                 rating: 5,
                 comment: "Best post-renovation clean we've had. Windows, grout, everything.",
                 createdAt: "2026-08-11T10:15:00.000Z",
@@ -402,7 +402,7 @@ export const ARTISANS: Artisan[] = [
         distance: 7.4,
         price: 11000,
         priceMax: 40000,
-        avatar: "",
+        avatar: "avatar:amaka-chukwu",
         cover: "https://images.unsplash.com/photo-1631545806609-35cdad729548?w=1200&q=80",
         verified: false,
         yearsExp: 3,
@@ -415,7 +415,7 @@ export const ARTISANS: Artisan[] = [
         reviews: reviewsFor([
             {
                 name: "David Banjo",
-                avatar: "",
+                avatar: "avatar:david-banjo",
                 rating: 4,
                 comment: "Good service, arrived a bit late but did a solid job.",
                 createdAt: "2026-07-30T18:00:00.000Z",
