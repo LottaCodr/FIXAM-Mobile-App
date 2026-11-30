@@ -7,7 +7,12 @@
   },
   "build": {
     "base": {
-      "node": "22.14.0"
+      "node": "22.14.0",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://voixaupwvfvsjrlzanpe.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZvaXhhdXB3dmZ2c2pybHphbnBlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDMxNzIsImV4cCI6MjExMTExOTE3Mn0.GNJIaYozSXwhNjJSjpBpI8EsraPGmeNu0qTIkeBW578",
+        "EXPO_PUBLIC_PAYMENT_REDIRECT": "fixam://payment/callback"
+      }
     },
     "development": {
       "extends": "base",
