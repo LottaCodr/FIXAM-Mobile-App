@@ -15,7 +15,7 @@ function greeting() {
 }
 
 export function Header() {
-    const { colors, spacing, typography, radius, shadow } = useTheme();
+    const { colors, spacing, typography, radius } = useTheme();
     const user = useAuthStore((s) => s.user);
     const unread = useNotificationStore((s) => s.unreadCount());
     const router = useRouter();
@@ -81,7 +81,6 @@ export function Header() {
                     borderWidth: 1,
                     borderColor: colors.border,
                     opacity: pressed ? 0.8 : 1,
-                    ...shadow.sm,
                 })}
             >
                 <Ionicons name="notifications-outline" size={20} color={colors.textPrimary} />

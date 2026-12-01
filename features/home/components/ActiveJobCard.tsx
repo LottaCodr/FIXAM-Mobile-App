@@ -11,7 +11,7 @@ import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 export function ActiveJobCard({ job }: { job: Job }) {
-    const { colors, spacing, radius, typography, shadow } = useTheme();
+    const { colors, spacing, radius, typography } = useTheme();
     const router = useRouter();
     const artisan = useArtisan(job.artisanId);
     const category = getCategory(job.categoryId);
@@ -51,7 +51,6 @@ export function ActiveJobCard({ job }: { job: Job }) {
                 padding: spacing[4],
                 marginBottom: spacing[2],
                 opacity: pressed ? 0.94 : 1,
-                ...shadow.md,
             })}
         >
             <View

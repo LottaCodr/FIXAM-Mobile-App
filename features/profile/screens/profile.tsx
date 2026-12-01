@@ -123,7 +123,6 @@ export default function ProfileScreen() {
                         padding: theme.spacing[4],
                         borderWidth: 1,
                         borderColor: theme.colors.border,
-                        ...theme.shadow.sm,
                     }}
                 >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>

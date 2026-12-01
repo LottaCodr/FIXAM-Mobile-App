@@ -24,7 +24,6 @@ export function ArtisanCard({ artisan }: { artisan: Artisan }) {
                 borderWidth: 1,
                 borderColor: theme.colors.border,
                 opacity: pressed ? 0.94 : 1,
-                ...theme.shadow.sm,
             })}
         >
             <Avatar

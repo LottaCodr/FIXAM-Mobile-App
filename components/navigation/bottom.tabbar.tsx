@@ -31,7 +31,7 @@ const ICONS: Record<
 };
 
 export function BottomTabBar({ state, descriptors, navigation }: TabBarProps | any) {
-    const { colors, typography, shadow } = useTheme();
+    const { colors, typography } = useTheme();
     const insets = useSafeAreaInsets();
 
     return (
@@ -43,7 +43,6 @@ export function BottomTabBar({ state, descriptors, navigation }: TabBarProps | a
                 borderTopColor: colors.border,
                 paddingBottom: Math.max(insets.bottom, 8),
                 paddingTop: 8,
-                ...shadow.sm,
             }}
         >
             {state.routes.map((route: { key: string; name: string }, index: number) => {

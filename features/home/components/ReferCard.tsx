@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 export function ReferCard() {
-    const { colors, spacing, radius, typography, shadow } = useTheme();
+    const { colors, spacing, radius, typography } = useTheme();
     const router = useRouter();
 
     return (
@@ -17,7 +17,6 @@ export function ReferCard() {
                 marginTop: spacing[4],
                 overflow: "hidden",
                 opacity: pressed ? 0.94 : 1,
-                ...shadow.md,
             })}
         >
             <View

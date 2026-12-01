@@ -35,7 +35,7 @@ const REQUIREMENTS = [
 ];
 
 export default function BecomeArtisanScreen() {
-    const { colors, spacing, radius, typography, shadow } = useTheme();
+    const { colors, spacing, radius, typography } = useTheme();
     const router = useRouter();
     const user = useAuthStore((s) => s.user);
     const startApplication = useArtisanModeStore((s) => s.startApplication);
@@ -61,7 +61,6 @@ export default function BecomeArtisanScreen() {
                             padding: spacing[5],
                             marginBottom: spacing[5],
                         },
-                        shadow.md,
                     ]}
                 >
                     <Ionicons name="construct-outline" size={28} color="#fff" />

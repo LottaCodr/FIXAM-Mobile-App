@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 export function SearchBar() {
-    const { colors, spacing, radius, typography, shadow } = useTheme();
+    const { colors, spacing, radius, typography } = useTheme();
     const router = useRouter();
 
     return (
@@ -22,7 +22,6 @@ export function SearchBar() {
                 borderWidth: 1,
                 borderColor: colors.border,
                 opacity: pressed ? 0.9 : 1,
-                ...shadow.sm,
             })}
         >
             <Ionicons size={18} name="search" color={colors.textSecondary} />

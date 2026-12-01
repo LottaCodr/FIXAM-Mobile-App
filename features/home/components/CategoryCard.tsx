@@ -13,7 +13,7 @@ export function CategoryCard({
     subtitle,
     id,
 }: ServiceCategory) {
-    const { spacing, radius, typography, colors, shadow } = useTheme();
+    const { spacing, radius, typography, colors } = useTheme();
     const router = useRouter();
 
     return (
@@ -31,7 +31,6 @@ export function CategoryCard({
                 borderWidth: 1,
                 borderColor: colors.border,
                 opacity: pressed ? 0.88 : 1,
-                ...shadow.sm,
             })}
         >
             <View
