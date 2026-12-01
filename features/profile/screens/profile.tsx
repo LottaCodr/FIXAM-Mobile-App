@@ -35,9 +35,15 @@ export default function ProfileScreen() {
             title: "Earn with FixAm",
             items: [
                 {
+                    icon: "flash-outline",
+                    label: "Register as an artisan",
+                    subtitle: "60 seconds · add your ID later",
+                    href: "/artisan-workspace/quick",
+                },
+                {
                     icon: "hammer-outline",
                     label: "Artisan workspace",
-                    subtitle: "Register as an artisan · jobs · earnings",
+                    subtitle: "Jobs · earnings · verification",
                     href: "/artisan-workspace",
                 },
             ],

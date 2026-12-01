@@ -17,6 +17,8 @@ import {
     type DraftStep,
     type MyArtisanProfile,
 } from "@/features/artisan-mode/types";
+import { SERVICE_CATEGORIES } from "@/constants/service.categories";
+import type { CategoryId } from "@/features/artisans/types";
 import { isBackendConfigured } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { create } from "zustand";
@@ -47,6 +49,19 @@ type ArtisanModeState = {
     previousStep: () => void;
     currentStep: () => DraftStep;
     submitApplication: () => Promise<{ ok: boolean; message?: string }>;
+    /**
+     * Express route for people who are not artisans yet: trade, name, area —
+     * everything else takes a sensible default they can change from the
+     * workspace. Verification still needs an ID and an operator review.
+     */
+    quickRegister: (input: {
+        categoryId: CategoryId;
+        name: string;
+        locationLabel: string;
+        phone?: string;
+        priceMin?: number;
+        priceMax?: number;
+    }) => Promise<{ ok: boolean; message?: string }>;
     saveProfile: (patch: Parameters<typeof updateMyArtisanProfile>[0]) => Promise<{
         ok: boolean;
         message?: string;
@@ -161,6 +176,48 @@ export const useArtisanModeStore = create<ArtisanModeState>((set, get) => ({
                     ? error.message
                     : humanError((error as Error).message);
             set({ submitting: false });
+            return { ok: false, message };
+        }
+    },
+
+    quickRegister: async (input) => {
+        set({ submitting: true });
+        try {
+            const category = SERVICE_CATEGORIES.find((item) => item.id === input.categoryId);
+            const draft: ArtisanDraft = {
+                ...emptyDraft({ name: input.name, phone: input.phone, location: input.locationLabel }),
+                categoryId: input.categoryId,
+                // Customers see the trade first; the artisan can refine the
+                // wording from Edit profile.
+                skill: category?.title ?? "Home repair",
+                priceMin: String(input.priceMin ?? 5000),
+                priceMax: String(input.priceMax ?? 25000),
+                availableDays: [],
+                languages: ["English"],
+                workRadiusKm: 10,
+                acceptedTerms: true,
+            };
+
+            if (!isBackendConfigured()) {
+                set({
+                    profile: demoProfile(draft),
+                    draft,
+                    loaded: true,
+                    status: "ready",
+                    submitting: false,
+                });
+                return { ok: true, message: "Preview mode — no backend configured." };
+            }
+
+            const profile = await registerArtisan(draft);
+            set({ profile, draft, loaded: true, status: "ready", submitting: false });
+            return { ok: true };
+        } catch (error) {
+            set({ submitting: false });
+            const message =
+                error instanceof BackendNotConfiguredError
+                    ? error.message
+                    : humanError((error as { message?: string }).message ?? "");
             return { ok: false, message };
         }
     },
