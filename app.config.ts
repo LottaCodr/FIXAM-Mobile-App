@@ -201,6 +201,15 @@ const config: ExpoConfig = {
         ],
         "expo-font",
         "expo-web-browser",
+        [
+            "expo-image-picker",
+            {
+                photosPermission:
+                    "FixAm uses your photos to attach an ID document and portfolio pictures to your artisan profile.",
+                cameraPermission:
+                    "FixAm uses the camera so you can photograph your ID or a finished job.",
+            },
+        ],
         ...(projectId ? ["expo-updates"] : []),
     ],
     extra: {
