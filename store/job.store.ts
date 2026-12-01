@@ -2,6 +2,7 @@ import { INITIAL_JOBS } from "@/data/mock";
 import { createReview, listMyJobs, mapJobRow, transitionJob } from "@/features/jobs/services";
 import type { Job, JobRequestDraft, JobStatus } from "@/features/jobs/types";
 import { isBackendConfigured } from "@/lib/env";
+import { pinJobLocation } from "@/features/jobs/tracking";
 import { invokeFunction } from "@/lib/supabase";
 import { sleep } from "@/utils/debounce";
 import { create } from "zustand";
@@ -76,6 +77,8 @@ export const useJobStore = create<JobState>((set, get) => ({
                 description: String(row.description),
                 status: row.status as JobStatus,
                 address: String(row.address),
+                lat: payload.lat,
+                lng: payload.lng,
                 schedule: payload.schedule,
                 scheduledLabel: String(row.scheduled_label ?? "ASAP"),
                 createdAt: String(row.created_at),
@@ -88,6 +91,15 @@ export const useJobStore = create<JobState>((set, get) => ({
                 etaMins: row.eta_mins ? Number(row.eta_mins) : undefined,
                 photos: [],
             };
+            // The pin is optional and must never block the booking.
+            if (payload.lat != null && payload.lng != null) {
+                try {
+                    await pinJobLocation(job.id, { lat: payload.lat, lng: payload.lng });
+                } catch (error) {
+                    console.warn("Could not pin the job location", error);
+                }
+            }
+
             set((state) => ({
                 jobs: [job, ...state.jobs],
                 loading: false,
@@ -105,6 +117,8 @@ export const useJobStore = create<JobState>((set, get) => ({
             description: payload.description,
             status: "requested",
             address: payload.address,
+            lat: payload.lat,
+            lng: payload.lng,
             schedule: payload.schedule,
             scheduledLabel:
                 payload.schedule === "asap"

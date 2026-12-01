@@ -10,6 +10,7 @@ import { useUIStore } from "@/store/ui.store";
 import { useTheme } from "@/theme/useTheme";
 import { formatNairaRange } from "@/utils/format.currency";
 import { haptic } from "@/utils/haptics";
+import * as Location from "expo-location";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -43,6 +44,8 @@ export default function JobRequestScreen() {
     const [description, setDescription] = useState("");
     const [schedule, setSchedule] = useState<JobSchedule>("asap");
     const [error, setError] = useState("");
+    const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+    const [locating, setLocating] = useState(false);
 
     if (!artisan) {
         return (
@@ -55,6 +58,29 @@ export default function JobRequestScreen() {
         );
     }
 
+    const pinLocation = async () => {
+        setLocating(true);
+        try {
+            const permission = await Location.requestForegroundPermissionsAsync();
+            if (!permission.granted) {
+                showToast(
+                    "Allow location so the artisan can find you and you can track them live.",
+                    "info",
+                );
+                return;
+            }
+            const position = await Location.getCurrentPositionAsync({
+                accuracy: Location.Accuracy.Balanced,
+            });
+            setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
+            showToast("Location pinned for this job", "success");
+        } catch {
+            showToast("Couldn't read your location — the artisan will use your address.", "error");
+        } finally {
+            setLocating(false);
+        }
+    };
+
     const submit = async () => {
         if (description.trim().length < 8) {
             setError("Tell us a bit more about the issue (at least 8 characters).");
@@ -66,6 +92,8 @@ export default function JobRequestScreen() {
             description: description.trim(),
             schedule,
             address: user?.address ?? "",
+            lat: coords?.lat,
+            lng: coords?.lng,
             service: artisan.skill,
             categoryId: artisan.categoryId,
             amount: artisan.price,
@@ -155,6 +183,65 @@ export default function JobRequestScreen() {
                             {error}
                         </Text>
                     ) : null}
+
+                    <View
+                        style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 12,
+                            marginTop: theme.spacing[6],
+                            padding: theme.spacing[3],
+                            borderRadius: theme.radius.md,
+                            borderWidth: 1,
+                            borderColor: coords ? theme.colors.primary : theme.colors.border,
+                            backgroundColor: coords
+                                ? theme.colors.primaryLight
+                                : theme.colors.surface,
+                        }}
+                    >
+                        <Ionicons
+                            name={coords ? "location" : "location-outline"}
+                            size={20}
+                            color={coords ? theme.colors.primary : theme.colors.textSecondary}
+                        />
+                        <View style={{ flex: 1 }}>
+                            <Text style={{ ...theme.typography.bodyMedium }}>
+                                {coords ? "Location pinned" : "Pin this job's location"}
+                            </Text>
+                            <Text
+                                style={{
+                                    ...theme.typography.caption,
+                                    color: theme.colors.textSecondary,
+                                    marginTop: 2,
+                                }}
+                            >
+                                {coords
+                                    ? "You'll see your artisan approach in real time."
+                                    : "So you can track your artisan live, like a ride."}
+                            </Text>
+                        </View>
+                        <Pressable
+                            onPress={() => void pinLocation()}
+                            disabled={locating}
+                            style={{
+                                paddingHorizontal: 12,
+                                paddingVertical: 8,
+                                borderRadius: 999,
+                                backgroundColor: coords
+                                    ? theme.colors.surface
+                                    : theme.colors.primary,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    ...theme.typography.captionMedium,
+                                    color: coords ? theme.colors.primary : "#fff",
+                                }}
+                            >
+                                {locating ? "Locating…" : coords ? "Update" : "Use my location"}
+                            </Text>
+                        </Pressable>
+                    </View>
 
                     <Text
                         style={{

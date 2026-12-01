@@ -14,6 +14,8 @@ export function mapJobRow(row: JobRow): Job {
         description: String(row.description ?? ""),
         status: row.status as JobStatus,
         address: String(row.address ?? ""),
+        lat: row.lat != null ? Number(row.lat) : undefined,
+        lng: row.lng != null ? Number(row.lng) : undefined,
         schedule: (row.schedule as JobSchedule) ?? "asap",
         scheduledLabel: String(row.scheduled_label ?? "ASAP"),
         createdAt: String(row.created_at ?? new Date().toISOString()),

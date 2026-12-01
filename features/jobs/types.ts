@@ -19,6 +19,9 @@ export type Job = {
     description: string;
     status: JobStatus;
     address: string;
+    /** Destination of the job, used for live tracking and ETA. */
+    lat?: number;
+    lng?: number;
     schedule: JobSchedule;
     scheduledLabel: string;
     createdAt: string;
@@ -37,6 +40,9 @@ export type Job = {
 export type JobRequestDraft = {
     artisanId: string;
     description: string;
+    /** Pinned job-site coordinates, when the customer allowed location. */
+    lat?: number;
+    lng?: number;
     schedule: JobSchedule;
     address: string;
 };
