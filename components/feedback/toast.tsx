@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export function ToastHost() {
     const toast = useUIStore((s) => s.toast);
     const clearToast = useUIStore((s) => s.clearToast);
-    const { colors, spacing, radius, typography, shadow } = useTheme();
+    const { colors, spacing, radius, typography } = useTheme();
     const insets = useSafeAreaInsets();
 
     useEffect(() => {
@@ -53,7 +53,6 @@ export function ToastHost() {
                     flexDirection: "row",
                     alignItems: "center",
                     gap: spacing[2],
-                    ...shadow.md,
                 }}
             >
                 <Ionicons name={icon} size={18} color="#fff" />

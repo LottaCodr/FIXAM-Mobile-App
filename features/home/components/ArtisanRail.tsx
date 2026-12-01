@@ -7,7 +7,7 @@ import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 export function ArtisanRail() {
-    const { colors, spacing, radius, typography, shadow } = useTheme();
+    const { colors, spacing, radius, typography } = useTheme();
     const router = useRouter();
     const featured = [...ARTISANS]
         .sort((a, b) => b.rating - a.rating)
@@ -49,7 +49,6 @@ export function ArtisanRail() {
                             borderWidth: 1,
                             borderColor: colors.border,
                             opacity: pressed ? 0.9 : 1,
-                            ...shadow.sm,
                         })}
                     >
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>

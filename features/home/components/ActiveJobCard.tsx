@@ -2,6 +2,8 @@ import { getCategory } from "@/constants/service.categories";
 import { useArtisan } from "@/lib/use-artisan";
 import type { Job } from "@/features/jobs/types";
 import { JOB_STATUS_META } from "@/features/jobs/status";
+import { formatDistance } from "@/features/jobs/tracking";
+import { useLiveTracking } from "@/features/jobs/use-live-tracking";
 import { useTheme } from "@/theme/useTheme";
 import { haptic } from "@/utils/haptics";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,11 +11,12 @@ import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 export function ActiveJobCard({ job }: { job: Job }) {
-    const { colors, spacing, radius, typography, shadow } = useTheme();
+    const { colors, spacing, radius, typography } = useTheme();
     const router = useRouter();
     const artisan = useArtisan(job.artisanId);
     const category = getCategory(job.categoryId);
     const meta = JOB_STATUS_META[job.status];
+    const live = useLiveTracking(job);
 
     const headline =
         job.status === "en_route"
@@ -26,9 +29,12 @@ export function ActiveJobCard({ job }: { job: Job }) {
                   ? `Work in progress`
                   : `Request sent to ${artisan?.name.split(" ")[0] ?? "artisan"}`;
 
+    const etaMins = live.etaMins ?? job.etaMins;
     const subtitle =
-        job.status === "en_route" && job.etaMins
-            ? `Arriving in about ${job.etaMins} mins`
+        job.status === "en_route" && etaMins
+            ? live.distanceMeters != null
+                ? `Arriving in about ${etaMins} min · ${formatDistance(live.distanceMeters)} away`
+                : `Arriving in about ${etaMins} mins`
             : job.scheduledLabel === "ASAP"
               ? artisan?.name ?? job.service
               : job.scheduledLabel;
@@ -45,7 +51,6 @@ export function ActiveJobCard({ job }: { job: Job }) {
                 padding: spacing[4],
                 marginBottom: spacing[2],
                 opacity: pressed ? 0.94 : 1,
-                ...shadow.md,
             })}
         >
             <View
@@ -98,16 +103,28 @@ export function ActiveJobCard({ job }: { job: Job }) {
                     >
                         {headline}
                     </Text>
-                    <Text
-                        numberOfLines={1}
-                        style={{
-                            ...typography.caption,
-                            color: "rgba(255,255,255,0.78)",
-                            marginTop: 2,
-                        }}
-                    >
-                        {subtitle}
-                    </Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginTop: 2 }}>
+                        {job.status === "en_route" && live.fix ? (
+                            <View
+                                style={{
+                                    width: 6,
+                                    height: 6,
+                                    borderRadius: 3,
+                                    backgroundColor: live.stale ? "#FDE68A" : "#86EFAC",
+                                }}
+                            />
+                        ) : null}
+                        <Text
+                            numberOfLines={1}
+                            style={{
+                                ...typography.caption,
+                                color: "rgba(255,255,255,0.78)",
+                                flexShrink: 1,
+                            }}
+                        >
+                            {subtitle}
+                        </Text>
+                    </View>
                 </View>
                 <View
                     style={{

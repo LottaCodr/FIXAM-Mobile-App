@@ -10,12 +10,33 @@ app — no operator has to touch the database to get them live.
 | --- | --- | --- |
 | Become an artisan | `/artisan-workspace/become` | Explains the deal (verification, escrow payouts, bookings), lists what to have ready, starts the wizard. |
 | Application wizard | `/artisan-workspace/apply` | Five steps: **Trade → Profile → Coverage → Identity → Review**. Validation is per step, so "Continue" only unlocks when that step is complete. |
+| Quick registration | `/artisan-workspace/quick` | Express lane: **trade, name, area**. Phone/OTP inline if the person is not signed in yet. Creates a live profile immediately; everything else is added later. |
 | Workspace | `/artisan-workspace` | Verification status, availability toggle, earnings (available / in escrow / jobs done), profile strength, quick actions, recent jobs. |
 | Edit profile | `/artisan-workspace/edit` | Name, skill, about, price band, area, phone, radius, working days, languages, avatar, and "visible to customers". |
 | Job requests | `/artisan-workspace/requests` | Accept / decline new requests, then walk the job forward: on my way → arrived → start work → complete. |
 | Portfolio | `/artisan-workspace/portfolio` | Up to 12 public photos of finished work, with upload and remove. Reached from the workspace and from Edit profile. |
 
 Entry point for customers who want to earn: **Profile → Earn with FixAm → Artisan workspace**.
+
+## Two ways in
+
+1. **Quick registration (default).** `/artisan-workspace/quick` asks for trade,
+   name and area, and creates the artisan row through the same
+   `fixam_register_artisan` RPC. Price band defaults to ₦5,000–₦25,000, radius
+   to 10 km, and skill to the trade name. The profile is live and bookable
+   immediately, but carries no verified badge until an ID is submitted.
+   Someone who is not on FixAm at all can register here without visiting the
+   login screen first — the phone/OTP step is inside the screen.
+2. **Full application.** `/artisan-workspace/apply` walks Trade → Profile →
+   Coverage → Identity → Review, ending with an ID photo and an immediate
+   verification submission.
+
+Both paths hit the same RPC and the same guard rules; the express path simply
+leaves optional fields at defaults instead of asking for them.
+
+Where it is advertised: Home (`EarnCard`, hidden once a profile is loaded),
+Profile → **Earn with FixAm → Register as an artisan**, the "Become an artisan"
+pitch screen, and the empty state of the artisan workspace.
 
 ## The database contract
 

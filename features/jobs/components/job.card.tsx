@@ -27,7 +27,6 @@ export default function JobCard({ job }: { job: Job }) {
                 borderWidth: 1,
                 borderColor: theme.colors.border,
                 opacity: pressed ? 0.94 : 1,
-                ...theme.shadow.sm,
             })}
         >
             <View style={{ flexDirection: "row", alignItems: "center" }}>

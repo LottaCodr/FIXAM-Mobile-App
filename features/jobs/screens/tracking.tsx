@@ -3,10 +3,13 @@ import { Screen } from "@/components/layout/Screen";
 import { AppButton } from "@/components/ui/buttons";
 import { Avatar } from "@/components/ui/avatar";
 import { useArtisan } from "@/lib/use-artisan";
+import { LiveTrackCard } from "@/features/jobs/components/live.track";
 import { PaymentCard } from "@/features/jobs/components/payment.card";
+import { ShareLocationCard } from "@/features/jobs/components/share.location";
 import StatusPills from "@/features/jobs/components/status.pills";
 import { statusIndex, TRACK_STEPS } from "@/features/jobs/status";
 import { isActiveJob, useJobStore } from "@/store/job.store";
+import { useArtisanModeStore } from "@/store/artisan-mode.store";
 import { useMessageStore } from "@/store/message.store";
 import { useUIStore } from "@/store/ui.store";
 import { useTheme } from "@/theme/useTheme";
@@ -24,7 +27,9 @@ export default function JobDetailScreen() {
     const artisan = useArtisan(job?.artisanId);
     const ensureConversation = useMessageStore((s) => s.ensureConversation);
     const showToast = useUIStore((s) => s.showToast);
+    const myArtisanId = useArtisanModeStore((s) => s.profile?.id ?? null);
     const active = job ? isActiveJob(job) : false;
+    const artisanOwnsJob = Boolean(job && myArtisanId && myArtisanId === job.artisanId);
     const idx = job ? statusIndex(job.status) : -1;
 
     if (!job || !artisan) {
@@ -78,7 +83,15 @@ export default function JobDetailScreen() {
                     paddingBottom: 40,
                 }}
             >
-                {active ? (
+                {active && job.status !== "requested" ? (
+                    artisanOwnsJob ? (
+                        <ShareLocationCard job={job} />
+                    ) : (
+                        <LiveTrackCard job={job} artisanName={artisan.name} />
+                    )
+                ) : null}
+
+                {active && job.status === "requested" ? (
                     <View
                         style={{
                             height: 168,
@@ -118,11 +131,7 @@ export default function JobDetailScreen() {
                                 fontSize: 18,
                             }}
                         >
-                            {job.status === "en_route" && job.etaMins
-                                ? `Arriving in ${job.etaMins} mins`
-                                : job.status === "requested"
-                                  ? "Waiting for acceptance"
-                                  : "Live tracking"}
+                            Waiting for acceptance
                         </Text>
                         <Text style={{ color: "rgba(255,255,255,0.7)", marginTop: 4 }}>
                             {job.address}

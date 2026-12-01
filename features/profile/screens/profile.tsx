@@ -35,9 +35,15 @@ export default function ProfileScreen() {
             title: "Earn with FixAm",
             items: [
                 {
+                    icon: "flash-outline",
+                    label: "Register as an artisan",
+                    subtitle: "60 seconds · add your ID later",
+                    href: "/artisan-workspace/quick",
+                },
+                {
                     icon: "hammer-outline",
                     label: "Artisan workspace",
-                    subtitle: "Register as an artisan · jobs · earnings",
+                    subtitle: "Jobs · earnings · verification",
                     href: "/artisan-workspace",
                 },
             ],
@@ -117,7 +123,6 @@ export default function ProfileScreen() {
                         padding: theme.spacing[4],
                         borderWidth: 1,
                         borderColor: theme.colors.border,
-                        ...theme.shadow.sm,
                     }}
                 >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>

@@ -3,6 +3,7 @@ import { SERVICE_CATEGORIES } from "@/constants/service.categories";
 import { ActiveJobCard } from "@/features/home/components/ActiveJobCard";
 import { ArtisanRail } from "@/features/home/components/ArtisanRail";
 import { CategoryCard } from "@/features/home/components/CategoryCard";
+import { EarnCard } from "@/features/home/components/EarnCard";
 import { Header } from "@/features/home/components/header";
 import { ReferCard } from "@/features/home/components/ReferCard";
 import { SearchBar } from "@/features/home/components/SearchBar";
@@ -61,6 +62,7 @@ export default function HomeScreen() {
                     </View>
 
                     <ArtisanRail />
+                    <EarnCard />
                     <ReferCard />
                 </View>
             </ScrollView>

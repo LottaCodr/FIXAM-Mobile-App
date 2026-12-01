@@ -7,14 +7,13 @@ type CardProps = ViewProps & {
 };
 
 export function Card({ padded = true, onPress, style, children, ...rest }: CardProps) {
-    const { colors, spacing, radius, shadow } = useTheme();
+    const { colors, spacing, radius } = useTheme();
     const base = {
         backgroundColor: colors.surface,
         borderRadius: radius.lg,
         borderWidth: 1,
         borderColor: colors.border,
         padding: padded ? spacing[4] : 0,
-        ...shadow.sm,
     };
 
     if (onPress) {

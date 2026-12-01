@@ -113,7 +113,6 @@ export default function ArtisanProfileScreen() {
                             borderRadius: theme.radius.xl,
                             padding: theme.spacing[4],
                             marginTop: -44,
-                            ...theme.shadow.md,
                         }}
                     >
                         <View style={{ flexDirection: "row", gap: 12 }}>

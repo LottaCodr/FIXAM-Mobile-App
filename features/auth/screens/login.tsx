@@ -17,7 +17,7 @@ export default function Login() {
     const { colors, spacing, typography, radius } = useTheme();
     const insets = useSafeAreaInsets();
     const requestPhoneOtp = useAuthStore((s) => s.requestPhoneOtp);
-    const [phone, setPhone] = useState("08034412290");
+    const [phone, setPhone] = useState("");
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
 

@@ -202,6 +202,15 @@ const config: ExpoConfig = {
         "expo-font",
         "expo-web-browser",
         [
+            "expo-location",
+            {
+                locationWhenInUsePermission:
+                    "FixAm shares your live location with the customer while a job is active, so they can see you approach.",
+                isAndroidBackgroundLocationEnabled: false,
+                isAndroidForegroundServiceEnabled: false,
+            },
+        ],
+        [
             "expo-image-picker",
             {
                 photosPermission:

@@ -137,7 +137,13 @@ export default function ArtisanDashboardScreen() {
                             start receiving paid job requests in your area.
                         </Text>
                         <AppButton
-                            label="Become an artisan"
+                            label="Register in 60 seconds"
+                            onPress={() => router.push("/artisan-workspace/quick")}
+                        />
+                        <View style={{ height: spacing[3] }} />
+                        <AppButton
+                            label="What being an artisan involves"
+                            variant="outline"
                             onPress={() => router.push("/artisan-workspace/become")}
                         />
                     </View>

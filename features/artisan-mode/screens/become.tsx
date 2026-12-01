@@ -35,7 +35,7 @@ const REQUIREMENTS = [
 ];
 
 export default function BecomeArtisanScreen() {
-    const { colors, spacing, radius, typography, shadow } = useTheme();
+    const { colors, spacing, radius, typography } = useTheme();
     const router = useRouter();
     const user = useAuthStore((s) => s.user);
     const startApplication = useArtisanModeStore((s) => s.startApplication);
@@ -61,7 +61,6 @@ export default function BecomeArtisanScreen() {
                             padding: spacing[5],
                             marginBottom: spacing[5],
                         },
-                        shadow.md,
                     ]}
                 >
                     <Ionicons name="construct-outline" size={28} color="#fff" />
@@ -146,6 +145,15 @@ export default function BecomeArtisanScreen() {
                         marginBottom: spacing[5],
                     }}
                 >
+                    <Text
+                        style={{
+                            ...typography.captionMedium,
+                            color: colors.textPrimary,
+                            marginBottom: spacing[3],
+                        }}
+                    >
+                        Helpful, not mandatory — you can add these from your workspace
+                    </Text>
                     {REQUIREMENTS.map((item, index) => (
                         <View
                             key={item}
@@ -200,7 +208,16 @@ export default function BecomeArtisanScreen() {
                     </Text>
                 </View>
 
-                <AppButton label="Start my application" onPress={begin} />
+                <AppButton
+                    label="Register in 60 seconds"
+                    onPress={() => router.push("/artisan-workspace/quick")}
+                />
+                <View style={{ height: spacing[3] }} />
+                <AppButton
+                    label="Answer the full 5-step application"
+                    variant="secondary"
+                    onPress={begin}
+                />
                 <View style={{ height: spacing[3] }} />
                 <AppButton
                     label="I already have an artisan profile"
