@@ -32,6 +32,17 @@ export default function ProfileScreen() {
 
     const groups: { title: string; items: Item[] }[] = [
         {
+            title: "Earn with FixAm",
+            items: [
+                {
+                    icon: "hammer-outline",
+                    label: "Artisan workspace",
+                    subtitle: "Register as an artisan · jobs · earnings",
+                    href: "/artisan-workspace",
+                },
+            ],
+        },
+        {
             title: "Account",
             items: [
                 { icon: "create-outline", label: "Edit profile", href: "/edit-profile" },

@@ -1,6 +1,10 @@
 # FixAm
 
-Lagos-first home services: book verified artisans, pay with Paystack, track the job.
+Home services across Nigeria: book verified artisans, pay through escrow with Paystack, track the job.
+
+Customers book from verified artisans in their area; artisans register themselves
+in-app (see [docs/ARTISAN-ONBOARDING.md](docs/ARTISAN-ONBOARDING.md)) and get paid
+from escrow once the customer signs off the work.
 
 ## Run the app (mock mode)
 
