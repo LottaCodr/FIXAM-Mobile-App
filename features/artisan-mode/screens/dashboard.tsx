@@ -367,6 +367,15 @@ export default function ArtisanDashboardScreen() {
                     </View>
                 </View>
 
+                <AppButton
+                    label="Portfolio photos"
+                    variant="outline"
+                    size="md"
+                    icon={<Ionicons name="images-outline" size={18} color={colors.textPrimary} />}
+                    onPress={() => router.push("/artisan-workspace/portfolio")}
+                    style={{ marginBottom: spacing[4] }}
+                />
+
                 <Text
                     style={{
                         ...typography.h4,

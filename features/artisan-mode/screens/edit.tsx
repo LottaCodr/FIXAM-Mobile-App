@@ -213,6 +213,32 @@ export default function ArtisanProfileEditScreen() {
                         </View>
                     </View>
 
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={() => router.push("/artisan-workspace/portfolio")}
+                        style={({ pressed }) => ({
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: spacing[3],
+                            padding: spacing[3],
+                            borderRadius: radius.md,
+                            backgroundColor: colors.primaryLight,
+                            marginBottom: spacing[3],
+                            opacity: pressed ? 0.85 : 1,
+                        })}
+                    >
+                        <Ionicons name="images-outline" size={20} color={colors.primaryDark} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={{ ...typography.bodyMedium, color: colors.textPrimary }}>
+                                Portfolio photos
+                            </Text>
+                            <Text style={{ ...typography.caption, color: colors.textSecondary }}>
+                                Show customers the work you have finished
+                            </Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                    </Pressable>
+
                     <Input label="Display name" value={name} onChangeText={setName} maxLength={60} />
                     <Input label="Main skill" value={skill} onChangeText={setSkill} maxLength={80} />
                     <Input

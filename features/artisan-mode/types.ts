@@ -20,6 +20,14 @@ export type ArtisanDocument = {
     createdAt: string;
 };
 
+export type PortfolioItem = {
+    id: string;
+    imageUrl: string;
+    caption: string;
+    sortOrder: number;
+    createdAt: string;
+};
+
 export type MyArtisanProfile = {
     id: string;
     userId: string;

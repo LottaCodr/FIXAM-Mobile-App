@@ -9,6 +9,7 @@ import type {
     ArtisanProfilePatch,
     DocumentKind,
     MyArtisanProfile,
+    PortfolioItem,
 } from "@/features/artisan-mode/types";
 
 export class BackendNotConfiguredError extends Error {
@@ -294,6 +295,91 @@ export async function uploadPortfolioImage(artisanId: string, uri: string): Prom
 
     const { data } = supabase.storage.from("portfolio").getPublicUrl(path);
     return data.publicUrl;
+}
+
+/* ---------------------------------------------------------------------------
+ * Portfolio — the pictures a customer sees before booking
+ * ------------------------------------------------------------------------ */
+
+function mapPortfolio(row: Row): PortfolioItem {
+    return {
+        id: String(row.id),
+        imageUrl: String(row.image_url),
+        caption: String(row.caption ?? ""),
+        sortOrder: Number(row.sort_order ?? 0),
+        createdAt: String(row.created_at ?? new Date().toISOString()),
+    };
+}
+
+/** Public URL → storage path, so a deleted row also releases its file. */
+function portfolioPathFromUrl(url: string): string | null {
+    const marker = "/object/public/portfolio/";
+    const index = url.indexOf(marker);
+    if (index === -1) return null;
+    return decodeURIComponent(url.slice(index + marker.length).split("?")[0]);
+}
+
+export async function listMyPortfolio(artisanId: string): Promise<PortfolioItem[]> {
+    const supabase = requireClient();
+    const { data, error } = await supabase
+        .from("artisan_portfolio")
+        .select("id, image_url, caption, sort_order, created_at")
+        .eq("artisan_id", artisanId)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map((row) => mapPortfolio(row as Row));
+}
+
+export async function addPortfolioItem(
+    artisanId: string,
+    uri: string,
+    caption = "",
+): Promise<PortfolioItem> {
+    const supabase = requireClient();
+    const imageUrl = await uploadPortfolioImage(artisanId, uri);
+
+    const { count } = await supabase
+        .from("artisan_portfolio")
+        .select("id", { count: "exact", head: true })
+        .eq("artisan_id", artisanId);
+
+    const { data, error } = await supabase
+        .from("artisan_portfolio")
+        .insert({
+            artisan_id: artisanId,
+            image_url: imageUrl,
+            caption: caption.trim() || null,
+            sort_order: count ?? 0,
+        })
+        .select("id, image_url, caption, sort_order, created_at")
+        .single();
+
+    if (error) {
+        // Don't leave an orphan file behind if the row is rejected.
+        const path = portfolioPathFromUrl(imageUrl);
+        if (path) {
+            await supabase.storage
+                .from("portfolio")
+                .remove([path])
+                .catch(() => undefined);
+        }
+        throw error;
+    }
+    return mapPortfolio(data as Row);
+}
+
+export async function removePortfolioItem(item: PortfolioItem): Promise<void> {
+    const supabase = requireClient();
+    const path = portfolioPathFromUrl(item.imageUrl);
+    if (path) {
+        const { error: storageError } = await supabase.storage.from("portfolio").remove([path]);
+        if (storageError) {
+            logger.warn("[artisan-mode] portfolio file not removed", { error: storageError.message });
+        }
+    }
+    const { error } = await supabase.from("artisan_portfolio").delete().eq("id", item.id);
+    if (error) throw error;
 }
 
 export async function deleteArtisanDocument(documentId: string, storagePath: string): Promise<void> {

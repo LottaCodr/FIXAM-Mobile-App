@@ -13,6 +13,7 @@ app — no operator has to touch the database to get them live.
 | Workspace | `/artisan-workspace` | Verification status, availability toggle, earnings (available / in escrow / jobs done), profile strength, quick actions, recent jobs. |
 | Edit profile | `/artisan-workspace/edit` | Name, skill, about, price band, area, phone, radius, working days, languages, avatar, and "visible to customers". |
 | Job requests | `/artisan-workspace/requests` | Accept / decline new requests, then walk the job forward: on my way → arrived → start work → complete. |
+| Portfolio | `/artisan-workspace/portfolio` | Up to 12 public photos of finished work, with upload and remove. Reached from the workspace and from Edit profile. |
 
 Entry point for customers who want to earn: **Profile → Earn with FixAm → Artisan workspace**.
 
